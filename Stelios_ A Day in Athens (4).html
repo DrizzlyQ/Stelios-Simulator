@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Stelios: A Day in Athens</title>
+<meta name="claude:search" content="A first-person 3D comedy game. Play Stelios in a crowded Athens neighborhood: beg for donations on a livestream, take a bath, then walk to Fylis street.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16213a;--paper:#fff8e8;--blue:#1757c2;--red:#d7263d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--ink);font:500 18px "Sofia Sans Condensed",sans-serif;touch-action:none;user-select:none}
+canvas{display:block}
+.box{position:fixed;background:var(--paper);border:3px solid var(--blue);border-radius:6px;padding:10px 14px}
+#goal{top:calc(10px + env(safe-area-inset-top,0px));left:10px;max-width:56%;font-size:16px}
+#prompt{left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap}
+#panel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,80vw);text-align:center}
+h1{margin:4px 0;font-size:34px;font-weight:800}
+button{font:800 20px "Sofia Sans Condensed",sans-serif;background:var(--blue);color:#fff;border:0;border-radius:5px;padding:10px 18px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red)}
+#pad{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,48px);gap:4px}
+#pad button{padding:10px 0;opacity:.85}
+#use{position:fixed;right:14px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--red)}
+#toast{right:10px;top:calc(90px + env(safe-area-inset-top,0px));max-width:60%}
+#shop{position:fixed;right:14px;bottom:calc(75px + env(safe-area-inset-bottom,0px))}
+#panel{max-height:85%;overflow-y:auto;touch-action:pan-y}
+#panel>button{margin:3px}
+#map{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));border:3px solid var(--paper);width:min(176px,32vw)}
+#menu{position:fixed;right:14px;bottom:calc(130px + env(safe-area-inset-bottom,0px));background:var(--ink)}
+.bar{display:flex;gap:6px;font-size:14px}.bar i{margin-left:auto;width:100px;height:8px;align-self:center;background:#ccc}.bar b{display:block;height:100%;background:var(--blue)}
+#sub{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5vh + env(safe-area-inset-bottom,0px));width:min(640px,92vw);text-align:center;z-index:5}
+#sub div{color:#fff;font-size:22px;text-shadow:0 0 4px #000,2px 2px 2px #000;margin-bottom:8px;min-height:56px}#sub b{color:#ffd400}
+body.cine::before,body.cine::after{content:'';position:fixed;left:0;right:0;height:14vh;background:#000;top:0;z-index:4}body.cine::after{top:auto;bottom:0;height:24vh}
+body.cine #pad,body.cine #use,body.cine #shop,body.cine #menu,body.cine #phone,body.cine #goal,body.cine #map,body.cine #toast{visibility:hidden}
+#phone{position:fixed;right:14px;bottom:calc(185px + env(safe-area-inset-bottom,0px));background:#7b2cbf}
+#food{left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,82vw);max-height:80%;overflow-y:auto;text-align:center;z-index:6;border-color:var(--red)}
+#food button{display:block;width:100%;margin:4px 0;background:var(--red)}
+#ph{position:fixed;inset:0;display:grid;place-items:center;background:#0008;z-index:7}
+#frame{width:min(310px,88vw);height:min(600px,86vh);background:#000;border:3px solid #555;border-radius:38px;padding:8px 10px;display:flex;flex-direction:column;box-shadow:0 10px 40px #000a}
+#bar{display:flex;justify-content:space-between;color:#fff;font-size:13px;padding:2px 14px 6px}
+#scr{flex:1;overflow-y:auto;background:#fff;border-radius:22px;padding:10px;text-align:center;touch-action:pan-y}
+#scr.home{background:linear-gradient(160deg,#1757c2,#7b2cbf);display:grid;grid-template-columns:repeat(3,1fr);align-content:start;gap:12px 4px;padding-top:24px}
+#scr .app{background:none;padding:0;font-size:13px}.app i{display:block;font-style:normal;font-size:30px;background:#fff;border-radius:14px;width:52px;height:52px;line-height:52px;margin:0 auto 4px}
+#scr .wide{display:block;width:100%;margin:6px 0;grid-column:1/-1;font-size:16px}
+#scr h2{margin:0 0 8px}.pic{display:block;max-width:100%;max-height:170px;margin:6px auto}.cm{text-align:left;font-size:16px;margin:4px 0}
+#homeb{width:110px;height:6px;padding:0;margin:8px auto 0;background:#fff}
+progress{width:100%;height:18px}
+#chat{text-align:left;height:150px;overflow-y:auto;touch-action:pan-y;background:var(--ink);color:#fff;padding:8px;margin:8px 0}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="goal" class="box"></div>
+<div id="prompt" class="box" hidden></div>
+<div id="pad"><i></i><button data-k="w" aria-label="Forward">▲</button><i></i><button data-k="a" aria-label="Left">◀</button><button data-k="s" aria-label="Back">▼</button><button data-k="d" aria-label="Right">▶</button></div>
+<button id="use">Use (E)</button>
+<button id="shop">Shop (B)</button>
+<div id="panel" class="box"></div>
+<div id="toast" class="box" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fc6ee);scene.fog=new THREE.Fog(0x8fc6ee,25,80);
+const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,120);cam.rotation.order='YXZ';
+const R=new THREE.WebGLRenderer({antialias:true});document.body.prepend(R.domElement);
+function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+scene.add(new THREE.HemisphereLight(0xffffff,0x887766,.85));
+const sun=new THREE.DirectionalLight(0xfff0cc,.5);sun.position.set(5,10,3);scene.add(sun);
+const walls=[];
+function box(x,y,z,w,h,d,c,solid){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);scene.add(m);if(solid)walls.push([x-w/2,x+w/2,z-d/2,z+d/2]);return m}
+function sign(text,x,y,z,ry,w,bg){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,512,128);g.fillStyle='#fff';g.font='bold 60px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,66,490);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m)}
+box(25,-.1,6,100,.2,40,0x6d6a66);box(0,.02,0,12,.04,10,0xb98b5e);
+// house
+box(0,1.5,-5,12,3,.3,0xf2e3c2,1);box(-6,1.5,0,.3,3,10,0xf2e3c2,1);box(6,1.5,0,.3,3,10,0xf2e3c2,1);
+box(-3.6,1.5,5,4.8,3,.3,0xf2e3c2,1);box(3.6,1.5,5,4.8,3,.3,0xf2e3c2,1);box(0,2.8,5,2.4,.4,.3,0x1757c2);
+sign("GAIOU' 2",0,3.4,5.2,0,3,'#1757c2');
+// desk, PC, bed
+box(-4,.8,-4,2.4,.1,1.2,0x6b4226,1);box(-4,.4,-4,.2,.8,.2,0x333333);box(-4,1.35,-4.3,1.3,.8,.08,0x111111);sign('● LIVE',-4,1.35,-4.25,0,1.1,'#7b2cbf');
+box(-4.6,.35,2,2,.7,3.2,0x3a6ea5,1);box(-4.6,.8,.9,1.5,.2,.7,0xffffff);
+// bathtub
+[[4,-4.5,2.6,.2],[4,-3,2.6,.2],[2.8,-3.75,.2,1.7],[5.2,-3.75,.2,1.7]].forEach(a=>box(a[0],.4,a[1],a[2],.8,a[3],0xffffff,1));
+box(4,.45,-3.75,2.2,.1,1.3,0x7fd4e8);
+// crowded neighborhood
+const cols=[0xe8b87a,0xd9d4c7,0xc97b63,0xa9bfa8,0xf0d68a,0xb7a6c9];
+function block(x,z,face,i){const h=5+(i*7%5),c=cols[i%6];box(x,h/2,z,4.8,h,6,c,1);const f=z+face*3.05;for(let y=1.8;y<h-.5;y+=1.8)for(let dx of[-1.2,1.2]){box(x+dx,y,f,.9,1,.08,0x33485e);box(x+dx,y-.6,f+face*.25,1.3,.08,.6,0x555555)}if(i%2)box(x,h+.4,z,1.6,.8,1.6,0xdddddd)}
+for(let i=0;i<19;i++){const x=-16+i*5;block(x,17,-1,i);if(x<-8||x>8)block(x,2,1,i+3);block(x,-10,1,i+1)}
+box(-14,3,9,.5,6,12,0xc97b63,1);box(72,3,9,.5,6,12,0xc97b63,1);
+for(let x=-8;x<70;x+=9){box(x,3.6,9.5,.04,.04,9,0x222222);box(x,3.2,8+(x%5+5)%5*.6,.8,.7,.05,cols[(x+20)%6]);box(x+3,.6,13.3,1.8,1,.9,cols[(x+30)%6],1)}
+// Fylis street
+sign('ΟΔΟΣ ΦΥΛΗΣ',46,4,9,-Math.PI/2,5,'#16213a');
+box(62,1.2,5.15,1.4,2.4,.2,0x5a1620);const lamp=box(62,2.8,5.3,.35,.35,.35,0xff2233);lamp.material.emissive.set(0xff1122);
+const glow=new THREE.PointLight(0xff2233,2,8);glow.position.set(62,2.6,6);scene.add(glow);
+// people in the street
+const folk=[];for(let i=0;i<14;i++){const p=new THREE.Group();const b=box(0,.75,0,.5,1.1,.35,cols[i%6]),h=box(0,1.55,0,.35,.4,.35,0xd9a074);p.add(b,h);p.position.set(-8+i*5,0,7+(i*3%7));scene.add(p);folk.push(p)}
+// landmarks
+box(17,1.2,12.5,2,2.4,1.6,0xffd400,1);sign('ΠΕΡΙΠΤΕΡΟ',17,2.8,11.6,Math.PI,2.4,'#1757c2');
+sign('ΚΕΠ (closed-ish)',34,3,5.9,0,3.4,'#1757c2');box(34,1.1,5.1,1.2,2.2,.15,0x444444);
+function person(x,z,c,name){box(x,.7,z,.6,1.4,.4,c,1);box(x,1.6,z,.4,.4,.4,0xd9a074);sign(name,x,2.2,z,z>9?Math.PI:0,1.8,'#16213a')}
+person(-10,7.4,0x7b2cbf,'Kyria Soula');person(26,13,0x222222,'Yiayia Katsifaraki');
+// missions
+let step=0,money=0,busy=true,yaw=0,pitch=0,keys={};
+const T=(n,text,x,z,title,lines,label,pay,done)=>({text,x,z,run:()=>scene_(title,lines,label,pay,done)});
+const goals=[
+ {text:'Kane stream kai zitianepse donate (sto PC)',x:-4,z:-3,run:stream},
+ T(0,'Phgaine agorase freddo sto periptero',17,10.8,'Periptero',['"Ena freddo, parakalw."','"Kostizei €4."','"4? Htan €2 xthes!"','"Xthes htan fthinotera. Epishs xthes koitouses kai ta patatakia. €0 gia to koitagma, simera mono."'],'Argue',-4,'O Stelios plirwnei kai to apokalei content.'),
+ T(0,'Pare pistopoihtiko anergias sta KEP',34,6.2,'KEP Zografou',['Pare xartaki nano. Eisai o arithmos 347. Twra eksuphreteitai to 12.','H upallhlos einai se dialeimma','H upallhlos epistrefei, meta ksanafeugei gia kafe na ksekourastei.','"Xreiazesai sfragida nano gia na apodeikseis oti eisai anergo skpd"','"Ela pali aurio." O Stelios arneitai na fugei','Ena thauma: SFRAGIDA (Oxi gia bourdelo)!'],'Wait',0,'Epishmws anergos, allh mia xara pou tha eispraksei h Afroditara.'),
+ T(0,'Pane vres thn idiokthtria, Kyria Triplet',-10,6.2,'ENOIKIO STELARA',['"Stelio! Treis mhnes poutanas gie xrwstas enoikio!"','"Eimai epaggelmatias streamer, Triplet."','"Epaggelmatias ti?"','"Streamer?"','"Vgazeis lefta apo to stream? Oxi. €30, poutanas gie."'],'Vres dikaiologia na mhn spaseis fragko',-30,'Pairnei €30 kai to thlekontrol tou air condition san toko (oxi oti to anave o guftos alla kses).'),
+ T(0,'Phgaine sthn Giagia gia oikonomikh vohtheia (uelo oikonomik xarh)',26,11.6,'Giagia',['"Giati einai lepto to nanaki mou! Fae."','Ena piato pastitsio.','Deutero piato. Fae na mhn paraggelneis wolt.','Pempto piato. Pernaei h wra.','"Pote tha vreis douleia apotuxhmene? Ela edw, pare €20, mhn to peis sthn Afrodith h ton mantho."'],'Fae',20,'Giagia: O monadikos ependuths pou den zhtaei fragko pisw.'),
+ {text:'Kane ena mpanio xwris sapouni giati vrwmas san asbos (Pane Gaiou 2)',x:4,z:-2.6,run:()=>scene_('Wra gia mpanaki',['Xwris sampouan h afroloutro h axe kai xwris zesto nero na kanoume oikonomia','H kathariothta einai mish arxontia.','Tha skoupistoume me manthlakia W5.','O Stelaras katalathos streamare thn wra pou ekane mpanio kai trwei 24wro ban.','Katharoulhs.'],'Skoupisou',0,'Den vrwmaei toso polu pleon')},
+ T(0,'Pare Axe apo to periptero',17,10.8,'Periptero ksana',['"Thelw na murizw wraia na stazoun ta mounakia"','"Pare edw AXE AFRICA Nano"','"Kati pio dunato exoume?"','"Afou den spas fragko nano tsaka to AXE kai poulo"'],'Varaei mia murisia',-6,'Diwxnei ta peristeria apo thn mpoxa.'),
+ {text:'Pane sthn ksekoliara thn Mariangela (Akoloutha to kokkino fwtaki)',x:62,z:6,run:end}];
+const marker=new THREE.Mesh(new THREE.ConeGeometry(.3,.6,4),new THREE.MeshBasicMaterial({color:0xffd400}));marker.rotation.x=Math.PI;scene.add(marker);
+cam.position.set(0,1.6,1.5);
+function hud(){$('goal').textContent=step<goals.length?`Mission ${step+1} of ${goals.length}: ${goals[step].text}. Wallet: €${money}`:'Oles oi pistes oloklhrwthikan'}
+function lock(){if(matchMedia('(pointer:fine)').matches)try{const r=R.domElement.requestPointerLock();r&&r.catch(()=>{})}catch(e){}}
+function panel(html){busy=true;keys={};document.exitPointerLock&&document.exitPointerLock();$('panel').innerHTML=html;$('panel').hidden=false}
+function close(){$('panel').hidden=true;busy=false;hud();lock()}
+function go(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;$('panel').append(b);return b}
+function scene_(title,lines,label,pay,done){let n=0;panel(`<h1>${title}</h1><p></p>`);const p=$('panel').querySelector('p');p.textContent=lines[0];
+ const b=go(label,()=>{if(++n<lines.length){p.textContent=lines[n];return}p.textContent=done;b.remove();go('Continue',()=>{money+=pay;step++;close()})})}
+const owned={},banned=[];
+const shop=[['mic','15e gia to Mikrofwno tou Alekou kai psirisma',15,'+€2 per beg'],['light','Ring light',25,'+€3 per beg'],['cat','Actual cat',30,'+€4 per beg'],['chair','Gamer chair',20,'+€2 per beg, +100% ego'],['shoes','Fake designer sneakers',12,'walk faster'],['hammer','Golden ban hammer',18,'€6 per ban instead of €2'],['chain','Gold-ish chain',50,'+€5 per beg, neck turns green']];
+function show(id){if(id==='cat'){box(-2,.3,-4,.35,.4,.6,0xe8902f);box(-2,.65,-3.75,.3,.3,.3,0xe8902f)}
+ if(id==='chair'){box(-4,.45,-2.3,.8,.15,.8,0xd7263d);box(-4,1.1,-1.95,.8,1.2,.15,0x111111)}
+ if(id==='light'){box(-2.8,.9,-4.5,.08,1.8,.08,0x222222);box(-2.8,1.95,-4.5,.5,.5,.1,0xffffff).material.emissive.set(0xffffcc)}
+ if(id==='mic')box(-3.2,1.1,-3.8,.15,.4,.15,0x333333)}
+function openShop(msg){panel(`<h1>Sklavenitis Zografou</h1><p>${msg||'Portofoli: €'+money+'. No refunds, no receipts.'}</p>`);
+ shop.forEach(([id,n,c,d])=>{const b=go(owned[id]?`${n} (owned)`:`${n} €${c}: ${d}`,()=>{if(money<c){openShop(`You have €${money}. Go beg at your PC.`);return}money-=c;owned[id]=1;show(id);openShop(`Bought: ${n}. Wallet: €${money}`)});b.disabled=!!owned[id];b.style.cssText='display:block;width:100%;margin:3px 0;font-size:16px;padding:5px'+(owned[id]?';opacity:.5':'')});
+ go('Close shop',close)}
+function stream(){
+ const mission=step===0;let got=0;panel(`<h1>Whitewqlfv3 is live</h1><div>Earned €<b id="got">0</b>${mission?' of €50':''}. Banned: <b id="bans">${banned.length}</b></div><div id="chat">Kane ban ola ta kobleksika mpastarda</div>`);
+ const acts=[['DEN EXEIS DUO EURO STHN KARTA GUFTO',5],['Pes "ENA EURW KAI LEW TO ONOMA S"',3],['Ti egine me Roza kai corle',7],['Pali den spas fragko nano 6',4],['"Re magkes pote zhthsa lefta egw',10],['Tha kanoume unbox logariasmo DEH',8]];
+ const names=['Nikos_811','takaros9','exodia','krmpspoutana','drizzly','sechouk','tylor','SouvlakiHater','Mitsos2009','gyros_enjoyer'],insults=['vres douleia anerge','pali 0 content klapsiarhs guftos','evraio nano skoupidi','gamw thn mana sou thn afroditi','L + o hacky kai o forgiven tha sou gamhsoun thn mana','pali parakalas gia lefta kai wolt?'];
+ const r=()=>Math.random()*6|0,who=()=>names[Math.random()*names.length|0],add=el=>$('chat').prepend(el),line=t=>{const d=document.createElement('div');d.textContent=t;add(d);return d};
+ let done;
+ function update(){$('got').textContent=got;$('bans').textContent=banned.length;if(mission&&got>=50&&!done)done=go('End stream',finish)}
+ function finish(){money+=got;if(mission)step++;close()}
+ go('Beg for money',()=>{const [l,v]=acts[r()],bonus=(owned.mic?2:0)+(owned.light?3:0)+(owned.cat?4:0)+(owned.chair?2:0)+(owned.chain?5:0);got+=v+bonus;line(`Stelios: ${l} (+€${v+bonus})`);
+  const name=who(),alt=banned.filter(n=>n===name).length,d=line(`${name}${alt?'_alt'+alt:''}: ${insults[r()]} `),b=document.createElement('button');b.textContent='Ban';b.style.cssText='font-size:14px;padding:1px 8px;background:#d7263d';
+  b.onclick=()=>{banned.push(name);got+=owned.hammer?6:2;b.remove();line(`🔨 ${d.textContent} was banned.${banned.length===5?' Achievement: Dictator of Chat.':''}`);line('Stelios: "Exodia pigaine se alla streams an den sou aresei edw"').style.cssText='color:#ffd400;font-weight:800';update()};d.append(b);update()});
+ if(!mission)done=go('End stream',finish);
+}
+function end(){step++;hud();panel(`<h1>Mission complete</h1><p>Meta apo 1 stream, 1 sfragida, 5 piata faghto apo giagia kai AXE, O Stelios paei sthn Mariangela thn gamiola €${money}. H kamera menei eksw evgenika</p><p>Career earnings: ligotera apo thn suntaksh ths Giagias.</p>`);go('Play again',()=>location.reload())}
+const near=()=>step<goals.length&&Math.hypot(cam.position.x-goals[step].x,cam.position.z-goals[step].z)<2.2;
+function use(){if(busy)return;if(near())goals[step].run();else if(atPC())stream()}
+const atPC=()=>Math.hypot(cam.position.x+4,cam.position.z+3)<2.2;
+$('shop').onclick=()=>{if(!busy)openShop()};addEventListener('keydown',e=>{if(e.code==='KeyB'&&!busy)openShop()});
+const news=['Mum: did you eat?','Bank: your balance is a concept.','Twitch: you gained 1 follower. It is a bot.','Electricity company: we miss you (your money).','Neighbour: STOP SHOUTING "THANKS FOR THE SUB"','Ex: saw your stream. Good decision by me.'];
+let ni=0;setInterval(()=>{if(busy)return;const t=$('toast');t.textContent='📱 '+news[ni++%news.length];t.hidden=false;setTimeout(()=>t.hidden=true,4000)},11000);
+$('use').onclick=use;
+addEventListener('keydown',e=>{const k=e.code.replace('Key','').replace('Arrow','').toLowerCase();keys[{up:'w',down:'s',left:'a',right:'d'}[k]||k]=1;if(k==='e')use()});
+addEventListener('keyup',e=>{const k=e.code.replace('Key','').replace('Arrow','').toLowerCase();keys[{up:'w',down:'s',left:'a',right:'d'}[k]||k]=0});
+document.querySelectorAll('#pad button').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.k]=1};b.onpointerup=b.onpointercancel=()=>keys[b.dataset.k]=0});
+let drag=null,edge=[0,0];const el=R.domElement;
+function turn(dx,dy){yaw-=dx*.003;pitch=Math.max(-1,Math.min(1,pitch-dy*.0025))}
+el.onpointerdown=e=>{if(e.pointerType==='mouse'){if(!busy)lock()}else{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)}};
+el.onpointerup=el.onpointercancel=()=>drag=null;
+el.onpointerleave=()=>edge=[0,0];
+document.addEventListener('pointermove',e=>{if(busy)return;
+ if(e.pointerType==='mouse'){if(document.pointerLockElement){edge=[0,0];turn(e.movementX,e.movementY)}else if(e.target===el){turn(e.movementX*sens,e.movementY*sens);const x=e.clientX/innerWidth;edge=[x<.12?-1:x>.88?1:0,0]}else edge=[0,0]}
+ else if(drag){turn((e.clientX-drag[0])*1.6,(e.clientY-drag[1])*1.6);drag=[e.clientX,e.clientY]}});
+const free=(x,z)=>!walls.some(w=>x>w[0]-.3&&x<w[1]+.3&&z>w[2]-.3&&z<w[3]+.3);
+// ===== full game layer =====
+let followers=3,day=1,clock=9,food=80,clean=60,energy=90,bottles=0,timer=0,sens=1,sound=true,ach={},ac,started=false;
+const KEY='stelios-save-4';
+function beep(f,d=.12){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function say(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>t.hidden=true,3500)}
+function award(n){if(!ach[n]){ach[n]=1;say('🏆 '+n);beep(880,.3)}}
+// original goofy faces
+function face(seed){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ const O=(x,y,rx,ry,f)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fillStyle=f;g.fill();g.lineWidth=4;g.strokeStyle='#111';g.stroke()};
+ O(64,64,58,60,['#f1c08a','#e0a878','#ffd2a6'][seed%3]);
+ O(42,48,17,seed%2?20:12,'#fff');O(88,46,seed%3?12:22,seed%3?12:22,'#fff');O(46+seed%3*4,50,5,5,'#111');O(84-seed%2*6,44,4,4,'#111');
+ g.lineWidth=7;g.beginPath();g.moveTo(22,28-seed%4*4);g.lineTo(56,26);g.moveTo(72,20);g.lineTo(108,30-seed%5*3);g.stroke();
+ O(64,70,9+seed%3*3,11,'#d98a6a');
+ if(seed%4===0){O(64,98,30,15,'#5a1620');O(70,110,11,15,'#ff6b8a')}
+ else if(seed%4===1){O(64,96,36,14,'#fff');g.beginPath();for(let x=40;x<100;x+=12){g.moveTo(x,84);g.lineTo(x,108)}g.stroke()}
+ else if(seed%4===2){O(64,100,12,16,'#5a1620')}
+ else{g.beginPath();g.moveTo(32,100);g.quadraticCurveTo(70,80,100,96);g.stroke();O(64,92,30,5,'#2b1a10')}
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(.75,.75,1);return s}
+function head(x,z,seed){const s=face(seed);s.position.set(x,1.7,z);scene.add(s)}
+folk.forEach((p,i)=>{const s=face(i);s.position.y=1.65;p.add(s)});
+head(-10,7.4,3);head(26,13,7);
+function npc(x,z,c,n,seed){person(x,z,c,n);head(x,z,seed)}
+npc(9,12.6,0xd7263d,'Souvlaki Sakis',5);npc(40,5.6,0x22aa55,'GyrosKing',8);npc(55,12.3,0x888888,'Hungry Manolis',2);
+box(9,.6,11.9,1.6,1.2,.6,0xc0c0c0,1);sign('ΣΟΥΒΛΑΚΙ',9,3,12.6,Math.PI,2.6,'#d7263d');
+box(47,1,12.5,1.2,2,.9,0x1f9d55,1);sign('RECYCLING',47,2.4,12,Math.PI,1.8,'#1f9d55');
+const cans=[[-11,11],[8,6],[22,9],[39,12],[52,6],[66,10]].map(([x,z])=>box(x,.3,z,.2,.5,.2,0x39d98a));
+// extra missions
+const G=(text,x,z,run)=>({text,x,z,run}),next=()=>{step++;close()};
+function duel(){let n=0,w=0;const q=[['"You have 3 viewers!"',['One is my mum, respect her','Nuh uh'],0],['"Your chair is from a taverna!"',['No it is not','And it still has more support than your fans'],1],['"Name one sponsor."',['Yiayia','I will think about it'],0]];
+ const ask=()=>{const [t,o,a]=q[n];panel(`<h1>Roast battle</h1><p>GyrosKing: ${t}</p>`);o.forEach((x,i)=>go(x,()=>{if(i===a)w++;beep(i===a?660:150);if(++n<3)return ask();
+  panel(`<h1>${w>1?'You win':'You lose'}</h1><p>${w>1?'GyrosKing deletes his channel for a whole hour.':'The street laughs. Try again.'}</p>`);go('Continue',()=>{if(w>1){money+=15;award('Roast Lord');step++}close()})}))};ask()}
+goals.splice(5,0,
+ G('Collect 6 bottles on the street, then use the recycling machine',47,11,()=>{if(bottles<6)return say(`Bottles: ${bottles}/6`);money+=3;award('Eco Warrior (accidentally)');next()}),
+ G('Take a delivery job from Souvlaki Sakis',9,10.8,()=>scene_('Side hustle',['"Deliver this to Manolis. 40 seconds."','"If it gets cold, you get nothing."'],'Accept',0,'The clock is ticking. Run!')),
+ G('Deliver the souvlaki to Hungry Manolis (hold Shift to run)',55,11,()=>{money+=12;timer=0;award('Fastest Pita in Athens');next()}),
+ G('Roast battle with your rival GyrosKing',40,6.4,duel));
+// free activities
+const at=(x,z)=>Math.hypot(cam.position.x-x,cam.position.z-z)<2.2;
+const spots=[[-4,-3,'stream',()=>stream()],[-3.5,2,'sleep',()=>{day++;clock=9;energy=100;food-=20;say('Day '+day+'. Still no job.');close()}],
+ [4,-2.6,'wash',()=>{clean=100;say('Splash. Hygiene restored.');beep(500)}],[9,10.8,'eat souvlaki (€4)',()=>{if(money<4)return say('No money, no tzatziki.');money-=4;food=100;say('With everything. Heaven.');beep(600)}]];
+const spot=()=>spots.find(s=>at(s[0],s[1]));
+use=function(){if(busy)return;if(near()){beep(520);goals[step].run()}else if(spot())spot()[3]()};
+$('use').onclick=use;
+// HUD, minimap, menu
+const map=document.createElement('canvas');map.width=176;map.height=60;map.id='map';document.body.append(map);
+const bar=(n,v)=>`<div class="bar">${n}<i><b style="width:${v}%"></b></i></div>`;
+hud=function(){const g=goals[step];$('goal').innerHTML=(g?`<b>Mission ${step+1}/${goals.length}</b><br>${g.text}`:'<b>All done</b>')+(timer>0?`<br>⏱ ${Math.ceil(timer)}s`:'')+`<br>€${money} · 👥 ${followers} · Day ${day}, ${String(clock|0).padStart(2,'0')}:00`+bar('Food',food)+bar('Clean',clean)+bar('Energy',energy)};
+function save(){if(!started)return;try{if(step>=goals.length)localStorage.removeItem(KEY);else localStorage.setItem(KEY,JSON.stringify({step,money,followers,day,clock,food,clean,energy,bottles,owned,banned,ach,sens,sound}))}catch(e){}}
+function load(d){({step,money,followers,day,clock,food,clean,energy,bottles,ach,sens,sound}=d);Object.keys(d.owned).forEach(k=>{owned[k]=1;show(k)});banned.push(...d.banned);cans.forEach((c,i)=>c.got=i<bottles);seen=step;lastMoney=money;lastBans=banned.length}
+function menu(){panel(`<h1>Paused</h1><p>Followers ${followers}. Trolls banned ${banned.length}.<br>Achievements: ${Object.keys(ach).join(', ')||'none yet'}</p><label>Mouse speed <input id="sn" type="range" min="0.3" max="2" step="0.1" value="${sens}"></label><br>`);
+ $('sn').oninput=e=>sens=+e.target.value;go('Resume',close);go(sound?'Sound: on':'Sound: off',()=>{sound=!sound;menu()});go('Restart game',()=>{started=false;try{localStorage.removeItem(KEY)}catch(e){}location.reload()})}
+const mb=document.createElement('button');mb.id='menu';mb.textContent='Menu (P)';document.body.append(mb);mb.onclick=()=>{if(!busy)menu()};
+addEventListener('keydown',e=>{if(e.code==='KeyP'&&!busy)menu()});
+let seen=0,lastMoney=0,lastBans=0,acc=0;
+function tick(dt){
+ if(step!==seen){if(step>seen){followers+=25;beep(740,.25);const d=goals[step-1];if(d){if(d.x===4)clean=100;if(d.x===26)food=100}if(d&&d.text.startsWith('Take a delivery'))timer=40}seen=step;save()}
+ if(money>lastMoney){followers+=money-lastMoney;beep(990)}lastMoney=money;
+ if(banned.length>lastBans){followers+=5;lastBans=banned.length;beep(120,.4)}
+ if(followers>=100)award('100 followers, mostly bots');if(money>=100)award('Tycoon');if(banned.length>=10)award('Exodia Supreme');
+ cans.forEach((c,i)=>{c.visible=i>=0&&!c.got;c.rotation.y+=dt*2;if(!busy&&c.visible&&Math.hypot(cam.position.x-c.position.x,cam.position.z-c.position.z)<1){c.got=1;bottles++;beep(800);say(`Bottle ${Math.min(bottles,6)}/6`)}});
+ if(!busy){clock=(clock+dt/8)%24;food=Math.max(0,food-dt*.35);clean=Math.max(0,clean-dt*.25);energy=Math.max(0,energy-dt*.3);
+  if(goals[step]&&goals[step].x===55){if(timer<=0)timer=40;timer-=dt;if(timer<=0){timer=0;step--;seen=step;say('Cold souvlaki! Get a new one from Sakis.')}}}
+ const night=clock>20||clock<6;scene.background.set(night?0x141b3d:clock>18?0xf0935a:0x8fc6ee);scene.fog.color.copy(scene.background);sun.intensity=night?.05:.5;
+ const s=spot();$('prompt').hidden=busy||!(near()||s);if(!$('prompt').hidden)$('prompt').textContent='E: '+(near()?'do mission':s[2]);
+ const c=map.getContext('2d'),P=(x,z,col,r)=>{c.fillStyle=col;c.fillRect((x+14)*2-r,(z+6)*2.6-r,r*2,r*2)};
+ c.fillStyle='#16213a';c.fillRect(0,0,176,60);c.fillStyle='#555';c.fillRect(0,29,176,23);c.fillStyle='#b98b5e';c.fillRect(16,3,24,26);
+ cans.forEach(n=>n.visible&&P(n.position.x,n.position.z,'#39d98a',1.5));if(goals[step])P(goals[step].x,goals[step].z,'#ffd400',4);P(cam.position.x,cam.position.z,'#fff',3);
+ if((acc+=dt)>.5){acc=0;hud();save()}}
+function title(){let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ panel('<h1>STELIOS SIMULATOR</h1><p>Beg. Ban. Bathe. Survive Athens.</p><p>WASD move, Shift run, mouse look, E use, B shop, P menu.</p>');
+ const start=()=>{started=true;billDay=day;close()};if(d)go('Continue (day '+d.day+')',()=>{load(d);start()});go('New game',start)}
+title();
+// ===== update: phone, cutscenes, audio =====
+scene.children.slice().forEach(m=>{const p=m.geometry&&m.geometry.parameters;if(!p)return;if(p.width===.4&&p.height===.4&&p.depth===.4)m.visible=false;if(p.width===1.8&&p.height===.45)m.position.y=2.85});
+folk.forEach(p=>p.children[1].visible=false);
+scene.traverse(o=>{if(o.isSprite){o.scale.set(1.15,1.15,1);o.position.y+=.12}});
+const tune=(a,gap=90)=>a.forEach((f,i)=>setTimeout(()=>beep(f,.12),i*gap));
+let music=true,mi=0;setInterval(()=>{if(music&&started&&!busy){const n=[294,311,370,392,440,392,370,311][mi++%8];if(mi%16<12)beep(n/2,.18)}},330);
+let walk=0;setInterval(()=>{if(!busy&&(keys.w||keys.s||keys.a||keys.d))beep(walk++%2?75:90,.05)},320);
+setInterval(()=>{if(started&&!busy&&Math.random()<.3&&cam.position.z>6)tune([330,330],200)},9000);
+// cutscenes with subtitles
+const sub=document.createElement('div');sub.id='sub';sub.hidden=true;sub.innerHTML='<div><b></b> <span></span></div><button>Next (Space)</button>';document.body.append(sub);
+let adv=null;const pitchOf={Stelios:220,Mariangela:520,'Mom Afroditi':470,Yiayia:390,'Kyria Soula':430,Narrator:0};
+function cine(lines,done){let n=0,iv,full,born=performance.now();busy=true;keys={};document.exitPointerLock&&document.exitPointerLock();document.body.classList.add('cine');$('prompt').hidden=true;sub.hidden=false;
+ const show_=()=>{const [who,t]=lines[n];sub.querySelector('b').textContent=who==='Narrator'?'':who+':';const el=sub.querySelector('span');let i=0;full=false;clearInterval(iv);
+  iv=setInterval(()=>{el.textContent=t.slice(0,++i);const p=who in pitchOf?pitchOf[who]:300;if(p&&i%3===0)beep(p+Math.random()*90,.05);if(i>=t.length){clearInterval(iv);full=true}},35)};
+ adv=()=>{if(performance.now()-born<250)return;if(!full){clearInterval(iv);sub.querySelector('span').textContent=lines[n][1];full=true;return}if(++n<lines.length)return show_();adv=null;sub.hidden=true;document.body.classList.remove('cine');done()};show_()}
+sub.querySelector('button').onclick=()=>adv&&adv();
+addEventListener('keydown',e=>{if(adv&&['Space','Enter','KeyE'].includes(e.code)){e.preventDefault();if(!e.repeat)adv()}});
+scene_=function(title,lines,label,pay,done){const g=goals[step],who=title.startsWith('Periptero')?'Periptero guy':title==='Rent day'?'Kyria Soula':title==='KEP office'?'Clerk':title==='Yiayia'?'Yiayia':title==='Side hustle'?'Sakis':'Narrator';
+ if(g)yaw=Math.atan2(cam.position.x-g.x,cam.position.z-g.z);pitch=0;
+ cine([...lines.map(t=>t[0]==='"'?[/I am|One freddo|Four\?|need to smell|Anything|Content/.test(t)?'Stelios':who,t.replace(/"/g,'')]:['Narrator',t]),['Narrator',done]],()=>{money+=pay;step++;tune([523,659,784]);close()})};
+// phone
+let calls=0,callDay=0;
+function mum(after){if(callDay!==day){callDay=day;calls=0}
+ const give=calls<2?[15,8][calls]:0;calls++;tune([880,660,880,660],220);
+ setTimeout(()=>cine([['Stelios','Mamaaa. My beautiful mother Afroditi.'],['Mom Afroditi','How much?'],['Stelios','Why do you assume I want money?'],['Mom Afroditi','Because you called. And you said beautiful.'],['Stelios','It is for... an investment.'],['Mom Afroditi',give?`Fine. ${give} euros. Eat a vegetable.`:'No. The bank of Afroditi is closed until tomorrow.']],()=>{money+=give;after?after():close()}),900);busy=true}
+function phone(){tune([990],50);panel(`<h1>📱 Stelios phone</h1><p>Battery 4%. Wallet €${money}.</p>`);
+ go('Beg Mom Afroditi',()=>{$('panel').hidden=true;mum(goals[step]&&goals[step].mum?()=>{step++;close()}:null)});
+ go('Order gyros (€8)',()=>{if(money<8)return say('Declined. Embarrassing.');money-=8;food=100;tune([600,800]);say('Delivered cold, but delivered.');close()});
+ go('Post a selfie',()=>{const n=Math.random()*9|0;followers+=n;energy=Math.max(0,energy-5);tune([1200,1500]);say(`+${n} followers. One comment: "why"`);close()});
+ go('Music: '+(music?'on':'off'),()=>{music=!music;phone()});go('Put phone away',close)}
+const pb=document.createElement('button');pb.id='phone';pb.textContent='Phone (F)';document.body.append(pb);pb.onclick=()=>{if(!busy)phone()};
+addEventListener('keydown',e=>{if(e.code==='KeyF'&&!busy)phone()});
+// more missions
+goals.splice(2,0,{text:'Call Mom Afroditi (press F for your phone, or go to the marker)',x:-3,z:2,mum:true,run:()=>mum(()=>{step++;close()})});
+const stray=box(20,.3,10,.3,.35,.55,0x222222);let hop=0;
+const catGoal={text:'Catch Kyria Soula’s runaway cat',x:20,z:10,run(){tune([900,700,1100]);if(hop<2){[[36,7],[52,10]].slice(hop,hop+1).forEach(([x,z])=>{this.x=x;this.z=z});hop++;say(hop===1?'The cat escaped. Meow means no.':'Escaped again!')}else{hop=0;this.x=20;this.z=10;cine([['Kyria Soula','My baby! You found him.'],['Stelios','So... one month of rent off?'],['Kyria Soula','Five euros. Do not push it.']],()=>{money+=5;step++;close()})}}};
+goals.splice(goals.length-4,0,catGoal);
+person(57,12.4,0xff66aa,'Flower lady');head(57,12.4,9);
+scene.traverse(o=>{if(o.isSprite&&o.position.x===57){o.scale.set(1.15,1.15,1);o.position.y=1.92}});
+goals.splice(goals.length-1,0,{text:'Buy flowers for Mariangela (€5)',x:57,z:11,run(){cine([['Flower lady','For someone special?'],['Stelios','Very special. I pay her and everything.'],['Flower lady','...Five euros.']],()=>{money-=5;step++;close()})}});
+person(63.3,5.8,0xd7263d,'Mariangela');{const s=face(4);s.scale.set(1.15,1.15,1);s.position.set(63.3,1.92,5.8);scene.add(s)}
+scene.children.forEach(m=>{const p=m.geometry&&m.geometry.parameters;if(p&&p.width===1.8&&p.height===.45)m.position.y=2.85});
+const last_=goals[goals.length-1];last_.text='Visit Mariangela on Fylis street';last_.run=()=>{yaw=Math.atan2(cam.position.x-63.3,cam.position.z-5.8);pitch=0;
+ cine([['Narrator','Fylis street. Stelios, 29, holds slightly crushed flowers.'],['Mariangela','Good evening. Same as the price list says.'],['Stelios','Mariangela... I have to tell you something. I love you.'],['Mariangela','That is sweet. You are a customer. This is my job.'],['Stelios','But I banned 40 trolls while thinking of you.'],['Mariangela','Customer and business, Stelio. Nothing else.'],['Stelios','Not even a follow?'],['Mariangela','Not even a follow. The flowers can stay.'],['Stelios','Okay. I respect that. I will cry on stream.'],['Narrator','He cried. He made 3 euros.']],()=>{money+=3;step++;hud();tune([523,659,784,1047],180);panel(`<h1>The end</h1><p>${goals.length} missions, ${followers} followers, ${banned.length} trolls banned, €${money}. No girlfriend.</p>`);go('Play again',()=>location.reload())})};
+// ===== update: delivery screen, street detail, new missions =====
+for(let x=-13;x<71;x+=4)box(x,.015,9.6,1.6,.01,.14,0xf5f5f5);
+box(29,.03,5.7,85,.06,1.1,0xb8b2a7);box(29,.03,13.9,85,.06,1.1,0xb8b2a7);
+const lamps=[];for(let x=-12;x<70;x+=13){box(x,1.8,13.9,.12,3.6,.12,0x2f3a33);lamps.push(box(x,3.65,13.7,.3,.2,.5,0xffe9a0));
+ box(x+5,.8,13.9,.22,1.6,.22,0x6b4226);const t=new THREE.Mesh(new THREE.SphereGeometry(.75,8,6),new THREE.MeshLambertMaterial({color:0x4f8a3c}));t.position.set(x+5,2.1,13.9);scene.add(t)}
+for(let i=0;i<19;i++){const x=-16+i*5,h=5+(i*7%5);box(x-1,h+.35,15.5,1.4,.6,.6,0xdfe6ea);box(x+1,h+.6,15.5,.06,1.2,.06,0x333333);box(x+1,h+1.1,15.5,.9,.05,.05,0x333333)}
+box(5.6,1.2,1,.3,.2,.5,0x222222);
+// food delivery screen
+const fd=document.createElement('div');fd.id='food';fd.className='box';fd.hidden=true;document.body.append(fd);
+let fdiv,meals=0;
+function foodScreen(){
+ const menu=[['Gyros pita',5],['Family pizza',14],['Pastitsio for four',20]];
+ clearInterval(fdiv);fd.hidden=false;tune([880,1100]);
+ const head_='<h1>PitaExpress 🛵</h1><p>LIVE: "Chat, I have not eaten since Tuesday. Send food."</p>';
+ const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;fd.append(b)},shut=()=>{clearInterval(fdiv);fd.hidden=true};
+ fd.innerHTML=head_;
+ menu.forEach(([item,price])=>btn(`Beg for ${item} (€${price})`,()=>{
+  let got=0,road=0;fd.innerHTML=head_+`<b>${item}</b><progress max="${price}" value="0"></progress><p id="fs">Waiting for a generous viewer...</p>`;
+  const bar_=fd.querySelector('progress'),st=fd.querySelector('#fs'),crew=['Nikos_811','takaros9','exodia','krmpspoutana','drizzly','sechouk','tylor'];
+  fdiv=setInterval(()=>{
+   if(got<price){const n=1+Math.random()*4|0,w=crew[Math.random()*7|0];if(Math.random()<.25)st.textContent=w+': cook your own food';else{got+=n;bar_.value=got;st.textContent=`${w} chipped in €${n}`;beep(990)}if(got>=price){bar_.max=5;bar_.value=0}}
+   else if(road<5){bar_.value=++road;st.textContent=['Order accepted','Cooking','Courier is having a cigarette','Courier is lost in a one way street','Courier at your door'][road-1];beep(500)}
+   else{shut();tune([784,622,784,622],250);food=100;meals++;if(goals[step]&&goals[step].dinner){step++}say(`Ding dong! ${item} delivered. Food restored.`)}
+  },900);btn('Cancel order',shut)}));
+ btn('Back to stream',shut)}
+const oldStream=stream;stream=function(){oldStream();let n=0;const bs=[...$('panel').querySelectorAll(':scope>button')];
+ bs[0].addEventListener('click',()=>{if(++n===3)foodScreen()});go('Order food on stream',foodScreen)};
+// more missions
+function quiz(title,who,qs,pay){let n=0,w=0;yaw=0;const ask=()=>{const [t,o,a]=qs[n];panel(`<h1>${title}</h1><p>${who}: ${t}</p>`);o.forEach((x,i)=>go(x,()=>{if(i===a)w++;beep(i===a?660:150);if(++n<qs.length)return ask();const ok=w>=2;panel(`<p>${ok?'You passed. Somehow.':'Rejected. Try again.'}</p>`);go('Continue',()=>{if(ok){money+=pay;step++}close()})}))};ask()}
+function tour(text,pts,lines,pay){let k=0;const g={text,x:pts[0][0],z:pts[0][1],run(){tune([600,900]);if(++k<pts.length){[g.x,g.z]=pts[k];say(`${k}/${pts.length} done`)}else{k=0;[g.x,g.z]=pts[0];cine(lines,()=>{money+=pay;step++;close()})}}};return g}
+[[-9,9],[29,7],[60,10]].forEach(([x,z])=>{box(x,.3,z,.7,.35,.3,0xa9743f);box(x+.4,.6,z,.3,.3,.3,0xa9743f)});
+const wifi={text:'Fix your Wi-Fi at the router (home, right wall)',x:4.6,z:1,run(){let hits=0,p=0,d=2,iv;panel('<h1>Router</h1><p>Press Reset while the bar is between 40 and 60. Hits: <b id="h">0</b>/3</p><progress max="100"></progress><br>');
+ const pr=$('panel').querySelector('progress');iv=setInterval(()=>{p+=d*3;if(p>=100||p<=0)d=-d;pr.value=p},40);
+ go('Reset',()=>{if(p<40||p>60)return beep(150);beep(700);$('h').textContent=++hits;if(hits>=3){clearInterval(iv);step++;say('Back online. Your 3 viewers missed you.');close()}})}};
+goals.splice(goals.length-2,0,wifi,
+ {text:'Beg your viewers to deliver you dinner (stream at the PC)',x:-4,z:-3,dinner:true,run:()=>stream()},
+ tour('Feed the three stray dogs of the neighbourhood',[[-9,9],[29,7],[60,10]],[['Narrator','The dogs accept you as one of their own.'],['Stelios','Finally, real followers.']],0),
+ {text:'Job interview at the periptero',x:17,z:10.8,run:()=>quiz('Job interview','Periptero guy',[['"Your experience?"',['Four years of asking strangers for money','I am very famous'],0],['"Can you wake up at 7?"',['In the evening, yes','I will set three alarms'],1],['"A customer has no change. You?"',['Ban them','Round it politely'],1]],10)},
+ tour('Deliver flyers for your channel to three neighbours',[[-10,6.6],[26,11.6],[55,11]],[['Hungry Manolis','What is this?'],['Stelios','My channel.'],['Hungry Manolis','I will use it under my gyros. Here, two euros.']],2),
+ {text:'Pay the electricity bill at the periptero (€12)',x:17,z:10.8,run(){cine([['Periptero guy','Electricity bill. Twelve euros, and a late fee of dignity.'],['Stelios','Can I pay in exposure?'],['Periptero guy','No.']],()=>{money-=12;step++;close()})}});
+// daily bills and night lamps
+let billDay=1;setInterval(()=>{if(started&&day>billDay){billDay=day;money-=2;say('🧾 Daily expenses: €2. Adulthood.')}else if(!started)billDay=day;
+ const night=clock>19||clock<6;lamps.forEach(l=>l.material.emissive.set(night?0xffd060:0x000000))},1000);
+// ===== update: smartphone =====
+const ph=document.createElement('div');ph.id='ph';ph.hidden=true;ph.innerHTML='<div id="frame"><div id="bar"><span id="tm"></span><span>5G ▮▮▮ 4%</span></div><div id="scr"></div><button id="homeb" aria-label="Home"></button></div>';document.body.append(ph);
+const scr=()=>$('scr'),ui=(tag,cls,text,fn)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;if(fn)e.onclick=()=>{beep(1300,.03);fn()};scr().append(e);return e};
+const complete=flag=>{const g=goals[step];if(g&&g[flag]){step++;hud();say('✅ Mission complete')}};
+function shutPhone(){ph.hidden=true;close()}
+$('homeb').onclick=()=>phone();
+addEventListener('keydown',e=>{if(e.code==='Escape'&&!ph.hidden)shutPhone()});
+function page(t){scr().innerHTML='';scr().className='';ui('h2','',t)}
+phone=function(app){busy=true;keys={};document.exitPointerLock&&document.exitPointerLock();ph.hidden=false;$('tm').textContent=String(clock|0).padStart(2,'0')+':00';if(app)return apps[app][2]();
+ scr().innerHTML='';scr().className='home';
+ Object.entries(apps).forEach(([k,[icon,name,open]])=>{const b=ui('button','app','',open);b.innerHTML=`<i>${icon}</i>${name}`});
+ ui('button','wide','Put phone away',shutPhone)};
+function photo(){const c=document.createElement('canvas');c.width=260;c.height=170;const g=c.getContext('2d');g.fillStyle='#ff9ecb';g.fillRect(0,0,260,170);
+ [[10,11,'#c2185b'],[130,6,'#222']].forEach(([x,seed,col])=>{g.fillStyle=col;g.fillRect(x+20,110,80,60);g.drawImage(face(seed).material.map.image,x,10,120,120)});
+ g.fillStyle='#ffd400';g.font='bold 18px sans-serif';g.fillText('⛓ CORLE ⛓',145,160);c.className='pic';return c}
+function insta(){if(ach['Jealous King'])complete('insta');if(ach['Moved On'])complete('unf');page('InstaPic');ui('b','','rozababy69');scr().append(photo());ui('p','','Mykonos with my fav trapper @Corle 💕 ♥ 4,812');
+ ui('p','cm','Corle: skrr skrr 🔥');
+ if(ach['Jealous King']){ui('p','cm','stelios: Nomiza mwro mou oti phges diakopes mhpws me apatas?');ui('p','cm','rozababy69: Stelio we broke up in March.')}
+ else ui('button','wide','Comment as stelios',()=>{ach['Jealous King']=1;tune([400,300,200],150);complete('insta');insta()});
+ if(ach['Moved On'])ui('p','cm','You unfollowed her. Growth.');else ui('button','wide','Unfollow rozababy69',()=>{if(goals[step]&&!goals[step].unf&&!ach['Jealous King'])return say('Not ready. Stare a bit more.');ach['Moved On']=1;complete('unf');insta()})}
+const girls=[['Eleni, 26','Likes: cats, people with jobs',12],['Katerina, 24','Swipes right only on homeowners',13],['Despina, 29','Professional pastitsio critic',14],['Vicky, 23','"No streamers." Bold.',15]];let gi=0;
+function dating(){const [n,bio,seed]=girls[gi%4];page('SouvlakiMatch 🔥');const c=face(seed).material.map.image;c.className='pic';scr().append(c);ui('b','',n);ui('p','',bio);
+ const nope=()=>{gi++;dating()};ui('button','wide','✖ Pass',nope);
+ ui('button','wide','♥ Like',()=>{page("It's a match?");ui('p','',`${n} is typing...`);
+  [['"I have 3 viewers and a dream."',.25],['"Do you like souvlaki? I will pay half."',.7],['"Send me 5 euros."',.05]].forEach(([line,odds])=>ui('button','wide',line,()=>{const ok=Math.random()<odds;page(ok?'Match! 💘':'Unmatched 💔');ui('p','',ok?`${n}: "Fine. One coffee. You pay."`:`${n}: "Ew, no."`);if(ok){ach['First Match']=1;tune([523,784,1047]);complete('match')}else gi++;ui('button','wide','Keep swiping',dating)}))})}
+function bank(){page('Piggy Bank');ui('h1','',`€${money}`);ui('p','',money<0?'You are in debt. The bank is laughing.':'Enough for '+Math.max(0,money/4|0)+' freddos.');ui('p','cm',`Followers: ${followers} · Trolls banned: ${banned.length}`)}
+function tasks(){page('Missions');goals.forEach((g,i)=>{if(i<=step+2)ui('p','cm',(i<step?'✅ ':i===step?'▶ ':'🔒 ')+g.text)})}
+function settings(){page('Settings');ui('p','','Mouse speed');const r=ui('input','wide','');r.type='range';r.min=.3;r.max=2;r.step=.1;r.value=sens;r.oninput=()=>sens=+r.value;
+ ui('button','wide','Sound: '+(sound?'on':'off'),()=>{sound=!sound;settings()});ui('button','wide','Music: '+(music?'on':'off'),()=>{music=!music;settings()});
+ ui('p','cm','Achievements: '+(Object.keys(ach).join(', ')||'none'));ui('button','wide','Restart game',()=>{ui('button','wide','Yes, erase my save',()=>{started=false;try{localStorage.removeItem(KEY)}catch(e){}location.reload()})})}
+const apps={mom:['📞','Mom',()=>{shutPhone();busy=true;mum(goals[step]&&goals[step].mum?()=>{step++;close()}:null)}],insta:['📸','InstaPic',insta],date:['🔥','SouvlakiMatch',dating],
+ food:['🛵','PitaExpress',()=>{ph.hidden=true;busy=false;foodScreen()}],bank:['🐷','Bank',bank],task:['🗺️','Missions',tasks],
+ cam:['🤳','Selfie',()=>{page('Selfie');const c=face(1).material.map.image;c.className='pic';scr().append(c);ui('button','wide','Post it',()=>{const n=Math.random()*9|0;followers+=n;page('Posted');ui('p','',`+${n} followers. One comment: "why"`)})}],
+ shop:['🛒','Shop',()=>{ph.hidden=true;openShop()}],set:['⚙️','Settings',settings]};
+menu=()=>phone('set');mb.hidden=true;
+// drama missions
+const P=(text,flag,app)=>({text,x:-3,z:2,[flag]:true,run:()=>phone(app)});
+goals.splice(goals.length-2,0,
+ P('Check InstaPic on your phone (F). Something is wrong.','insta','insta'),
+ {text:'Confront the trapper Corle in the street',x:34,z:10.8,run:()=>quiz('Trap battle','Corle',[['"Skrr. Who are you?"',['Her ex. From March.','Your biggest fan'],0],['"I got chains. What you got?"',['A gamer chair, maybe','Autotune'],0],['"She blocked you, bro."',['Cry','Only on two apps'],1]],5)},
+ P('Get a match on SouvlakiMatch','match','date'),
+ {text:'First date at the souvlaki stand (€8)',x:9,z:10.8,run(){cine([['Date','So what do you do?'],['Stelios','I am in digital fundraising.'],['Date','You beg on the internet.'],['Stelios','Live. In HD.'],['Date','I have to go. My plant is on fire.']],()=>{money-=8;step++;close()})}},
+ P('Move on: unfollow rozababy69 on InstaPic','unf','insta'));
+person(34,12.2,0x111111,'Corle');head(34,12.2,6);
+scene.children.forEach(m=>{const p=m.geometry&&m.geometry.parameters;if(!p)return;if(p.width===.4&&p.height===.4&&p.depth===.4)m.visible=false;if(p.width===1.8&&p.height===.45)m.position.y=2.85;if(m.isSprite&&m.position.x===34)m.position.y=1.92});
+scene.traverse(o=>{if(o.isSprite&&o.position.x===34){o.scale.set(1.15,1.15,1);o.position.y=1.92}});
+let last=performance.now();
+function loop(t){
+ const dt=Math.min((t-last)/1000,.05);last=t;
+ if(!busy){yaw-=edge[0]*1.8*dt;const f=(keys.w|0)-(keys.s|0),s=(keys.d|0)-(keys.a|0),v=(keys.shiftleft?8:4.5)*dt*(owned.shoes?1.5:1)*(food&&energy?1:.6),p=cam.position;
+  const nx=p.x+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,nz=p.z+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v;
+  if(free(nx,p.z))p.x=nx;if(free(p.x,nz))p.z=nz;}
+ cam.rotation.set(pitch,yaw,0);
+ folk.forEach((p,i)=>p.position.x=-8+i*5+Math.sin(t/1500+i)*2);
+ if(step<goals.length){marker.position.set(goals[step].x,2.6+Math.sin(t/250)*.15,goals[step].z);marker.rotation.y=t/500}else marker.visible=false;
+ 
+ tick(dt);R.render(scene,cam);requestAnimationFrame(loop);
+}
+panel('<h1>Stelios: A Day in Athens</h1><p>Walk with WASD, arrows or the buttons. Move the mouse to look around, no clicking needed (Esc frees the cursor). Follow the yellow marker.</p>');go('Start the day',close);
+hud();requestAnimationFrame(loop);
+</script></body></html>
