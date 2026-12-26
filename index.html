@@ -100,7 +100,7 @@ const goals=[
  {text:'Kane stream kai zitianepse donate (sto PC)',x:-4,z:-3,run:stream},
  T(0,'Phgaine agorase freddo sto periptero',17,10.8,'Periptero',['"Ena freddo, parakalw."','"Kostizei €4."','"4? Htan €2 xthes!"','"Xthes htan fthinotera. Epishs xthes koitouses kai ta patatakia. €0 gia to koitagma, simera mono."'],'Argue',-4,'O Stelios plirwnei kai to apokalei content.'),
  T(0,'Pare pistopoihtiko anergias sta KEP',34,6.2,'KEP Zografou',['Pare xartaki nano. Eisai o arithmos 347. Twra eksuphreteitai to 12.','H upallhlos einai se dialeimma','H upallhlos epistrefei, meta ksanafeugei gia kafe na ksekourastei.','"Xreiazesai sfragida nano gia na apodeikseis oti eisai anergo skpd"','"Ela pali aurio." O Stelios arneitai na fugei','Ena thauma: SFRAGIDA (Oxi gia bourdelo)!'],'Wait',0,'Epishmws anergos, allh mia xara pou tha eispraksei h Afroditara.'),
- T(0,'Pane vres thn idiokthtria, Kyria Triplet',-10,6.2,'ENOIKIO STELARA',['"Stelio! Treis mhnes poutanas gie xrwstas enoikio!"','"Eimai epaggelmatias streamer, Triplet."','"Epaggelmatias ti?"','"Streamer?"','"Vgazeis lefta apo to stream? Oxi. €30, poutanas gie."'],'Vres dikaiologia na mhn spaseis fragko',-30,'Pairnei €30 kai to thlekontrol tou air condition san toko (oxi oti to anave o guftos alla kses).'),
+ T(0,'Pane vres thn idiokthtria, Kyria Triplet',-10,6.2,'ENOIKIO STELARA',['"Stelio! Treis mhnes poutanas gie xrwstas enoikio!"','"Eimai epaggelmatias streamer, Triplet."','"Epaggelmatias ti?"','"Streamer?"','"Vgazeis lefta apo to stream? Oxi. €30, poutanas gie."'],'Vres dikaiologia na mhn spaseis fragko',-30,'Pairnei €30 kai to thlekontrol tou air condition san toko (oxi oti to anave o tsigkounhs alla kses).'),
  T(0,'Phgaine sthn Giagia gia oikonomikh vohtheia (uelo oikonomik xarh)',26,11.6,'Giagia',['"Giati einai lepto to nanaki mou! Fae."','Ena piato pastitsio.','Deutero piato. Fae na mhn paraggelneis wolt.','Pempto piato. Pernaei h wra.','"Pote tha vreis douleia apotuxhmene? Ela edw, pare €20, mhn to peis sthn Afrodith h ton mantho."'],'Fae',20,'Giagia: O monadikos ependuths pou den zhtaei fragko pisw.'),
  {text:'Kane ena mpanio xwris sapouni giati vrwmas san asbos (Pane Gaiou 2)',x:4,z:-2.6,run:()=>scene_('Wra gia mpanaki',['Xwris sampouan h afroloutro h axe kai xwris zesto nero na kanoume oikonomia','H kathariothta einai mish arxontia.','Tha skoupistoume me manthlakia W5.','O Stelaras katalathos streamare thn wra pou ekane mpanio kai trwei 24wro ban.','Katharoulhs.'],'Skoupisou',0,'Den vrwmaei toso polu pleon')},
  T(0,'Pare Axe apo to periptero',17,10.8,'Periptero ksana',['"Thelw na murizw wraia na stazoun ta mounakia"','"Pare edw AXE AFRICA Nano"','"Kati pio dunato exoume?"','"Afou den spas fragko nano tsaka to AXE kai poulo"'],'Varaei mia murisia',-6,'Diwxnei ta peristeria apo thn mpoxa.'),
@@ -125,8 +125,8 @@ function openShop(msg){panel(`<h1>Sklavenitis Zografou</h1><p>${msg||'Portofoli:
  go('Close shop',close)}
 function stream(){
  const mission=step===0;let got=0;panel(`<h1>Whitewqlfv3 is live</h1><div>Earned €<b id="got">0</b>${mission?' of €50':''}. Banned: <b id="bans">${banned.length}</b></div><div id="chat">Kane ban ola ta kobleksika mpastarda</div>`);
- const acts=[['DEN EXEIS DUO EURO STHN KARTA GUFTO',5],['Pes "ENA EURW KAI LEW TO ONOMA S"',3],['Ti egine me Roza kai corle',7],['Pali den spas fragko nano 6',4],['"Re magkes pote zhthsa lefta egw',10],['Tha kanoume unbox logariasmo DEH',8]];
- const names=['Nikos_811','takaros9','exodia','krmpspoutana','drizzly','sechouk','tylor','SouvlakiHater','Mitsos2009','gyros_enjoyer'],insults=['vres douleia anerge','pali 0 content klapsiarhs guftos','evraio nano skoupidi','gamw thn mana sou thn afroditi','L + o hacky kai o forgiven tha sou gamhsoun thn mana','pali parakalas gia lefta kai wolt?'];
+ const acts=[['DEN EXEIS DUO EURO STHN KARTA MPATIRH',5],['Pes "ENA EURW KAI LEW TO ONOMA S"',3],['Ti egine me Roza kai corle',7],['Pali den spas fragko nano 6',4],['"Re magkes pote zhthsa lefta egw',10],['Tha kanoume unbox logariasmo DEH',8]];
+ const names=['Nikos_811','takaros9','exodia','krmpspoutana','drizzly','sechouk','tylor','SouvlakiHater','Mitsos2009','gyros_enjoyer'],insults=['vres douleia anerge','pali 0 content klapsiarhs mpatirhs','nano skoupidi','gamw thn mana sou thn afroditi','L + o hacky kai o forgiven tha sou gamhsoun thn mana','pali parakalas gia lefta kai wolt?'];
  const r=()=>Math.random()*6|0,who=()=>names[Math.random()*names.length|0],add=el=>$('chat').prepend(el),line=t=>{const d=document.createElement('div');d.textContent=t;add(d);return d};
  let done;
  function update(){$('got').textContent=got;$('bans').textContent=banned.length;if(mission&&got>=50&&!done)done=go('End stream',finish)}
@@ -158,7 +158,7 @@ document.addEventListener('pointermove',e=>{if(busy)return;
 const free=(x,z)=>!walls.some(w=>x>w[0]-.3&&x<w[1]+.3&&z>w[2]-.3&&z<w[3]+.3);
 // ===== full game layer =====
 let followers=3,day=1,clock=9,food=80,clean=60,energy=90,bottles=0,timer=0,sens=1,sound=true,ach={},ac,started=false;
-const KEY='stelios-save-4';
+const KEY='stelios-save-5';
 function beep(f,d=.12){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function say(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>t.hidden=true,3500)}
 function award(n){if(!ach[n]){ach[n]=1;say('🏆 '+n);beep(880,.3)}}
@@ -361,10 +361,60 @@ goals.splice(goals.length-2,0,
 person(34,12.2,0x111111,'Corle');head(34,12.2,6);
 scene.children.forEach(m=>{const p=m.geometry&&m.geometry.parameters;if(!p)return;if(p.width===.4&&p.height===.4&&p.depth===.4)m.visible=false;if(p.width===1.8&&p.height===.45)m.position.y=2.85;if(m.isSprite&&m.position.x===34)m.position.y=1.92});
 scene.traverse(o=>{if(o.isSprite&&o.position.x===34){o.scale.set(1.15,1.15,1);o.position.y=1.92}});
+// ===== early access update: Songify, graphics, scooter, weather =====
+function noiseTex(base,dot,kind){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,128,128);
+ for(let i=0;i<1400;i++){g.fillStyle=Math.random()<.5?dot:'#ffffff22';g.fillRect(Math.random()*128,Math.random()*128,2,2)}
+ g.fillStyle='#0004';if(kind==='wood')for(let y=0;y<128;y+=21){g.fillRect(0,y,128,2);g.fillRect((y*5)%128,y,2,21)}
+ if(kind==='tile')for(let y=0;y<128;y+=32){g.fillRect(0,y,128,2);g.fillRect(y,0,2,128)}return c}
+const tx={road:noiseTex('#dddddd','#0006'),wall:noiseTex('#f4f4f4','#0002'),wood:noiseTex('#eeeeee','#0002','wood'),tile:noiseTex('#eeeeee','#0003','tile')},texCache={};
+scene.traverse(m=>{if(!m.isMesh)return;const p=m.geometry.parameters||{};if(m.material.isMeshLambertMaterial){m.castShadow=p.height>.3;m.receiveShadow=true}
+ const w=Math.max(p.width||0,p.depth||0);if(w<2||!m.material.isMeshLambertMaterial||m.material.map)return;
+ const flat=p.height<.2,k=flat?(w>50?'road':w<13&&p.depth===10?'wood':'tile'):'wall',rx=Math.round(w/3)||1,ry=Math.round((flat?p.depth:p.height)/3)||1,id=k+rx+'_'+ry;
+ if(!texCache[id]){const t=new THREE.CanvasTexture(tx[k]);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;texCache[id]=t}m.material.map=texCache[id]});
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,1.5));size();
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22});sun.shadow.bias=-.002;scene.add(sun.target);
+// skyline: hill, temple, clouds
+const hill=new THREE.Mesh(new THREE.ConeGeometry(28,14,9),new THREE.MeshLambertMaterial({color:0x8a8f62}));hill.position.set(30,4,50);scene.add(hill);
+for(let i=0;i<6;i++)box(25+i*2,12.5,46,.7,4,.7,0xf1ead8);box(30,14.8,46,12,.8,2,0xf1ead8);
+const clouds=[0,1,2,3,4].map(i=>box(-20+i*22,19+i%2*2,25-i*7,7,1,3,0xffffff));
+const rain=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:1800},(_,i)=>Math.random()*(i%3===1?9:24)-(i%3===1?0:12)),3)),new THREE.PointsMaterial({color:0xbfd8ff,size:.06}));rain.visible=false;scene.add(rain);
+let raining=false,wx=0,jy=0,vy=0,bob=0,riding=false,coins=0;
+addEventListener('keydown',e=>{if(e.code==='Space'&&!busy&&!jy)vy=4;if(e.code==='KeyV'&&riding){riding=false;say('Katevhkes apo to patini.')}});
+// scooter + coins
+box(24,.15,7,1,.1,.3,0x22ddaa);box(24.45,.7,7,.08,1.1,.08,0x333333);box(24.45,1.25,7,.08,.08,.6,0x333333);
+spots.push([24,7,'patini (V gia na katebeis)',()=>{riding=true;say('Patini ON. Kranos? Oxi fusika.');tune([500,700,900])}]);
+const coinList=[[-7,8],[3,11],[14,7],[21,11],[33,8],[45,7],[51,11],[64,8]].map(([x,z])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.05,16),new THREE.MeshBasicMaterial({color:0xffd400}));c.rotation.x=Math.PI/2;c.position.set(x,.5,z);scene.add(c);return c});
+// Songify
+let playing=false,buffer=null,src=null,note=0;
+function stopSong(){playing=false;if(src){src.stop();src=null}}
+function playSong(){stopSong();playing=true;ac=ac||new AudioContext();ac.resume();if(buffer){src=ac.createBufferSource();src.buffer=buffer;src.loop=true;src.connect(ac.destination);src.start()}complete('song')}
+setInterval(()=>{if(playing&&!buffer){const n=note++%16;if(n%4===0)beep(60,.12);if(n%4===2)beep(1900,.02);beep([110,110,147,98][note>>4&3]*(n%3?2:1),.09);if(n%2)beep([440,523,587,659,784][(n*7)%5],.07)}},140);
+function songify(){page('Songify 🎵');ui('h1','','🟢');ui('b','','Silly Slime - Zoro');ui('p','cm',buffer?'Paizei to mp3 sou.':'Demo beat (oxi to kanoniko kommati). Fortwse to mp3 sou parakatw.');
+ ui('button','wide',playing?'⏸ Pause':'▶ Play',()=>{playing?stopSong():playSong();songify()});
+ const f=ui('input','wide','');f.type='file';f.accept='audio/*';f.onchange=async()=>{try{ac=ac||new AudioContext();buffer=await ac.decodeAudioData(await f.files[0].arrayBuffer());playSong();songify()}catch(e){say('Den mporesa na diavasw to arxeio.')}}}
+apps.song=['🎵','Songify',songify];
+// new missions
+const need=(flag,text,x,z,run)=>({text,x,z,[flag]:true,run});
+goals.splice(goals.length-2,0,
+ need('song','Anoikse to Songify kai vale Silly Slime - Zoro',-3,2,()=>phone('song')),
+ need('dance','Xorepse sto dromo me to Silly Slime na paizei',31,8,()=>{if(!playing)return say('Prwta vale mousikh sto Songify.');cine([['Narrator','O Stelios xoreuei. Oi geitones kleinoun ta patzouria.'],['Stelios','Content!'],['Kyria Soula','Ntropi.']],()=>{money+=7;step++;close()})}),
+ need('coin','Mazepse 8 xamena kermata apo to dromo',31,10,()=>say(`Kermata: ${coins}/8`)),
+ need('ride','Pare to patini kai phgaine mexri thn akrh tou dromou',68,10,()=>{if(!riding)return say('Me ta podia? Pare to patini.');money+=5;step++;riding=false;close()}),
+ need('view','Vges exw kai des ton lofo me ton arxaio nao',30,12.5,()=>cine([['Stelios','2500 xronia istoria... kai oute ena donate.']],()=>{step++;close()})));
+const baseTick=tick;tick=function(dt){baseTick(dt);
+ coinList.forEach(c=>{c.rotation.z+=dt*3;if(c.visible&&!busy&&Math.hypot(cam.position.x-c.position.x,cam.position.z-c.position.z)<1){c.visible=false;coins++;money++;beep(1500)}});
+ if(coins>=8)complete('coin');
+ const moving=!busy&&(keys.w||keys.s||keys.a||keys.d);if(!busy){vy-=12*dt;jy=Math.max(0,jy+vy*dt);if(!jy)vy=0;if(moving&&!riding)bob+=dt*(keys.shiftleft?14:9)}
+ cam.position.y=1.6+jy+(riding?.15:Math.sin(bob)*.04);
+ if((wx+=dt)>40){wx=0;raining=!raining;say(raining?'🌧 Vrexei. To mono mpanio pou tha kaneis.':'☀ Stamathse h vroxh.')}
+ const inside=Math.abs(cam.position.x)<6&&cam.position.z<5;rain.visible=raining&&!inside;rain.position.set(cam.position.x,(9-performance.now()/90%9)%3,cam.position.z);
+ if(raining&&clock>6&&clock<18){scene.background.set(0x8895a5);scene.fog.color.copy(scene.background);sun.intensity=.15}
+ sun.position.set(cam.position.x+6,14,cam.position.z+4);sun.target.position.set(cam.position.x,0,cam.position.z);
+ clouds.forEach(c=>{c.position.x+=dt*.6;if(c.position.x>90)c.position.x=-30});};
 let last=performance.now();
 function loop(t){
  const dt=Math.min((t-last)/1000,.05);last=t;
- if(!busy){yaw-=edge[0]*1.8*dt;const f=(keys.w|0)-(keys.s|0),s=(keys.d|0)-(keys.a|0),v=(keys.shiftleft?8:4.5)*dt*(owned.shoes?1.5:1)*(food&&energy?1:.6),p=cam.position;
+ if(!busy){yaw-=edge[0]*1.8*dt;const f=(keys.w|0)-(keys.s|0),s=(keys.d|0)-(keys.a|0),v=(keys.shiftleft?8:4.5)*dt*(owned.shoes?1.5:1)*(food&&energy?1:.6)*(riding?2:1),p=cam.position;
   const nx=p.x+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,nz=p.z+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v;
   if(free(nx,p.z))p.x=nx;if(free(p.x,nz))p.z=nz;}
  cam.rotation.set(pitch,yaw,0);
