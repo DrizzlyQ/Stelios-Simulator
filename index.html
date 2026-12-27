@@ -41,6 +41,8 @@ body.cine #pad,body.cine #use,body.cine #shop,body.cine #menu,body.cine #phone,b
 #scr .wide{display:block;width:100%;margin:6px 0;grid-column:1/-1;font-size:16px}
 #scr h2{margin:0 0 8px}.pic{display:block;max-width:100%;max-height:170px;margin:6px auto}.cm{text-align:left;font-size:16px;margin:4px 0}
 #homeb{width:110px;height:6px;padding:0;margin:8px auto 0;background:#fff}
+#compass{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));width:min(420px,70vw);border-radius:8px;pointer-events:none}
+#goal{margin-top:54px}#map{margin-top:54px}#notes{margin-top:54px}
 progress{width:100%;height:18px}
 #chat{text-align:left;height:150px;overflow-y:auto;touch-action:pan-y;background:var(--ink);color:#fff;padding:8px;margin:8px 0}
 [hidden]{display:none!important}
@@ -159,7 +161,7 @@ const free=(x,z)=>!walls.some(w=>x>w[0]-.3&&x<w[1]+.3&&z>w[2]-.3&&z<w[3]+.3);
 // ===== full game layer =====
 let followers=3,day=1,clock=9,food=80,clean=60,energy=90,bottles=0,timer=0,sens=1,sound=true,ach={},ac,started=false;
 const KEY='stelios-save-7';
-const opt={master:1,music:1,sfx:1,voice:1,res:1,fov:72,light:1,shadow:true,rain:true,bob:true,chaos:true};try{Object.assign(opt,JSON.parse(localStorage.getItem('stelios-opt')))}catch(e){}
+const opt={master:1,music:1,sfx:1,voice:1,res:1,fov:72,light:1,shadow:true,rain:true,bob:true,chaos:true,scare:true,dogHome:false};try{Object.assign(opt,JSON.parse(localStorage.getItem('stelios-opt')))}catch(e){}
 let musicGain=null;
 function beep(f,d=.12,ch='sfx'){const v=.05*opt.master*opt[ch];if(!sound||v<=0)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function say(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>t.hidden=true,3500)}
@@ -538,7 +540,7 @@ const css2=document.createElement('style');css2.textContent=`#notes{width:min(38
 #call{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:8;text-align:center;width:min(300px,80vw)}#call button{margin:4px}`;document.head.append(css2);
 say=function(m){const [,icon,text]=m.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u)||[0,'🔔',m];log.unshift(m);log.length=Math.min(log.length,15);
  const d=document.createElement('div');d.className='note';d.innerHTML='<i></i><div><small></small><span></span></div>';d.querySelector('i').textContent=icon;d.querySelector('small').textContent='Stelios OS · '+String(clock|0).padStart(2,'0')+':00';d.querySelector('span').textContent=text;
- notes.append(d);while(notes.children.length>3)notes.firstChild.remove();tune([784,1175],100);setTimeout(()=>d.remove(),6000)};
+ notes.append(d);while(notes.children.length>3)notes.firstChild.remove();beep(880,.06);setTimeout(()=>d.remove(),6000)};
 // third person
 let third=false;try{third=localStorage.getItem('stelios-third')==='1'}catch(e){}
 const me=new THREE.Group();scene.add(me);me.visible=false;
@@ -556,7 +558,7 @@ function view(){const p=cam.position,x=p.x,y=p.y,z=p.z,mp=moto.position.clone(),
  R.render(scene,cam);p.set(x,y,z);if(third&&riding2){moto.visible=false;moto.position.copy(mp);moto.rotation.y=mr;dash.visible=dv}}
 // dog
 const dog=new THREE.Group();part(dog,0,.35,0,.3,.3,.65,0xa9743f);part(dog,0,.62,-.38,.3,.3,.3,0xa9743f);part(dog,0,.6,.38,.08,.3,.08,0x6b4226);for(const x of [-.1,.1])for(const z of [-.22,.22])part(dog,x,.1,z,.08,.22,.08,0x6b4226);dog.position.set(35,0,38);scene.add(dog);
-spots.push([35,38,'xaidepse / uiothethse ton skylo',()=>{tune([400,300,400],120);if(!ach.Skylos){ach.Skylos=1;say('🐶 Uiothetises ton Freddo!')}else say('🐶 Gav! (metafrash: dwse souvlaki)');complete('dog')}]);const dspot=spots[spots.length-1];
+spots.push([35,38,'xaidepse / uiothethse ton skylo',()=>{tune([400,300,400],120);if(!ach.Skylos){ach.Skylos=1;say('🐶 Uiothetises ton Freddo!')}else dogToggle();complete('dog')}]);const dspot=spots[spots.length-1];
 // mom calls you
 const call=add('call');call.className='box';call.innerHTML='<b>📞 Mom Afroditi se kalei...</b><br><button>Apanthse (Y)</button><button>Kleise (N)</button>';
 let ringIn=60;
@@ -565,7 +567,7 @@ function answer(yes){if(call.hidden||busy)return;call.hidden=true;if(!yes)return
 call.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>answer(!i));addEventListener('keydown',e=>{if(e.code==='KeyY')answer(true);if(e.code==='KeyN')answer(false)});
 let lvl=null;const tickA=tick;tick=function(dt){tickA(dt);if(dancing>0)dancing-=dt;
  const l=1+(step/5|0);if(!started||lvl===null)lvl=l;else if(l>lvl){lvl=l;money+=5;say(`⭐ Level ${l}! Bonus €5.`)}
- if(ach.Skylos){const dx=cam.position.x-dog.position.x,dz=cam.position.z-dog.position.z,d=Math.hypot(dx,dz);if(d>1.8){const s=Math.min(d-1.8,dt*(riding2?14:5));dog.position.x+=dx/d*s;dog.position.z+=dz/d*s;dog.rotation.y=Math.atan2(-dx,-dz)}}
+ if(ach.Skylos&&!opt.dogHome){const dx=cam.position.x-dog.position.x,dz=cam.position.z-dog.position.z,d=Math.hypot(dx,dz);if(d>1.8){const s=Math.min(d-1.8,dt*(riding2?14:5));dog.position.x+=dx/d*s;dog.position.z+=dz/d*s;dog.rotation.y=Math.atan2(-dx,-dz)}}
  dspot[0]=dog.position.x;dspot[1]=dog.position.z;
  if(started&&!busy){ringIn-=dt;if(ringIn<=0){ringIn=100;call.hidden=false;tune([880,660,880,660,880,660],200);setTimeout(()=>call.hidden=true,12000)}
   if(goals[step]&&goals[step].call&&call.hidden&&ringIn>5)ringIn=5}};
@@ -597,7 +599,7 @@ function options(back){const main=$('panel').className;panel('<h1>Ruthmiseis</h1
  const slide=(name,obj,key,min,max,step_,fn)=>{const l=document.createElement('label'),r=document.createElement('input');l.textContent=name;r.type='range';r.min=min;r.max=max;r.step=step_;r.value=obj[key];r.oninput=()=>{obj[key]=+r.value;apply();if(fn)fn()};l.append(r);$('panel').append(l)};
  slide('Master volume',opt,'master',0,2,.1,()=>beep(600,.1));slide('Music volume',opt,'music',0,2,.1,()=>beep(330,.2,'music'));slide('SFX volume',opt,'sfx',0,2,.1,()=>beep(800,.1));slide('Voices (blabla)',opt,'voice',0,2,.1,()=>beep(300,.1,'voice'));
  slide('Resolution',opt,'res',.5,2,.25);slide('Field of view',opt,'fov',60,100,2);slide('Brightness',opt,'light',.6,1.5,.05);
- [['shadow','Skies (shadows)'],['rain','Vroxh'],['bob','Kounhma kameras'],['chaos','Tuxaia gegonota']].forEach(([k,n])=>go(`${n}: ${opt[k]?'ON':'OFF'}`,()=>{opt[k]=!opt[k];apply();options(back)}));go('Pisw',back);$('panel').className=main}
+ [['shadow','Skies (shadows)'],['rain','Vroxh'],['bob','Kounhma kameras'],['chaos','Tuxaia gegonota'],['scare','Jumpscares']].forEach(([k,n])=>go(`${n}: ${opt[k]?'ON':'OFF'}`,()=>{opt[k]=!opt[k];apply();options(back)}));go('Pisw',back);$('panel').className=main}
 function apply(){R.setPixelRatio(Math.min(devicePixelRatio,1.5)*opt.res);size();cam.fov=opt.fov;cam.updateProjectionMatrix();R.domElement.style.filter=`brightness(${opt.light})`;if(sun.castShadow!==opt.shadow){sun.castShadow=opt.shadow}if(musicGain)musicGain.gain.value=opt.master*opt.music;try{localStorage.setItem('stelios-opt',JSON.stringify(opt))}catch(e){}}
 apply();apps.set[2]=()=>{shutPhone();options(close)};
 // chaos: unexpected turns
@@ -660,6 +662,93 @@ goals.splice(goals.length-2,0,
  need('jar','Anoikse to kapaki tou tursiou ths Giagias',26,11.6,()=>mash('To bazo ths Giagias','Akoma kai o TMAX den to anoigei.','🥒 Anoikse! H Giagia to eixe hdh xalarwsei.')),
  {text:'Ta kanalia se psaxnoun: sunenteuksh sthn plateia',x:44,z:44,run(){cine([['Dhmosiografos','Kurie Stelio, eiste o pio gnwstos zhtianos tou Zografou.'],['Stelios','Content creator.'],['Dhmosiografos','H mana sas leei allα.'],['Mom Afroditi','(apo to balkoni) MAZEPSE TO DWMATIO SOU!'],['Narrator','Epaikse se ola ta deltia.']],()=>{followers+=300;money+=8;step++;close()})}},
  {text:'Plot twist: kalesma se gamo... tou Corle kai ths rozababy69',x:56,z:48,run:()=>quiz('O gamos','Rozababy69',[['"Hrthes... me dwro;"',['Me ena AXE miso','Me to TMAX mou'],0],['Corle: "Skrr, tha peis dyo logia;"',['Na zhsete, steilte donate','Akoma s agapaw'],0],['"Fakelaki;"',['Exei mesa QR gia donate','Exei €200'],0]],5)});
+// ===== stick people, Sofini, jumpscare, nicer graphics =====
+function limb(g,x,y,len,c,tilt){const p=new THREE.Group();p.position.set(x,y,0);p.rotation.z=tilt;const m=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,len,8),new THREE.MeshLambertMaterial({color:c}));m.position.y=-len/2;m.castShadow=true;p.add(m);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),m.material);h.position.y=-len;p.add(h);g.add(p);return p}
+function stick(c){const g=new THREE.Group();limb(g,0,1.45,.65,c,0);return{g,legs:[limb(g,-.04,.82,.8,0x1c2233,-.2),limb(g,.04,.82,.8,0x1c2233,.2)],arms:[limb(g,-.04,1.32,.66,0xe0a878,-.6),limb(g,.04,1.32,.66,0xe0a878,.6)]}}
+const walkers=folk.map((p,i)=>{p.children.slice(0,2).forEach(m=>m.visible=false);const s=stick(cols[i%6]);p.add(s.g);return s});
+scene.children.slice().forEach(m=>{const q=m.geometry&&m.geometry.parameters;if(q&&q.width===.6&&q.height===1.4&&q.depth===.4){const s=stick(m.material.color.getHex());s.g.position.set(m.position.x,0,m.position.z);scene.add(s.g);m.visible=false}});
+{me.children.forEach(m=>{if(m.isMesh)m.visible=false});const s=stick(0x7b2cbf);me.add(s.g);legs.splice(0,2,...s.legs);arms.splice(0,2,...s.arms)}
+// Sofini (original cartoon)
+function sofiniFace(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),O=(x,y,rx,ry,f)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fillStyle=f;g.fill()};
+ O(128,135,100,118,'#4a2418');O(128,128,72,88,'#f6cba6');O(128,58,80,36,'#4a2418');for(const x of [100,156]){O(x,122,16,20,'#fff');O(x,125,9,12,'#3b7d5a');O(x+3,120,3,3,'#fff')}O(92,158,14,8,'#f29aa0');O(164,158,14,8,'#f29aa0');
+ g.lineWidth=7;g.strokeStyle='#a3223a';g.beginPath();g.arc(128,160,30,.4,2.74);g.stroke();return c}
+const sc=sofiniFace();{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sc)}));s.position.set(23,1.8,45);s.scale.set(1,1,1);scene.add(s);const b=stick(0xff66aa);b.g.position.set(23,0,45);scene.add(b.g);sign('Sofini',23,2.65,45,Math.PI,1.6,'#c2185b')}
+// jumpscare
+function scare(){if(!opt.scare)return say('👻 (jumpscare apenergopoihmeno)');const c=document.createElement('canvas');c.width=c.height=600;c.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:25';document.body.append(c);
+ const g=c.getContext('2d'),O=(x,y,rx,ry,f)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fillStyle=f;g.fill()};g.fillStyle='#100';g.fillRect(0,0,600,600);O(300,300,220,285,'#d9d6c8');O(210,230,70,85,'#000');O(390,230,70,85,'#000');O(215,245,12,12,'#f00');O(385,245,12,12,'#f00');O(300,440,110,120,'#200');g.fillStyle='#eee';for(let x=200;x<400;x+=34){g.fillRect(x,340,22,45);g.fillRect(x+8,500,20,40)}
+ tune([90,1400,110,1600,80,1500],60);shake=1.2;setTimeout(()=>c.remove(),900)}
+events.push(scare);
+// graphics
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+const skyG=new THREE.SphereGeometry(150,24,12);{const p=skyG.attributes.position,col=[];for(let i=0;i<p.count;i++){const h=Math.max(0,p.getY(i)/150),v=1-h*.55;col.push(v*(1-h*.3),v*(1-h*.15),1-h*.1)}skyG.setAttribute('color',new THREE.Float32BufferAttribute(col,3))}
+const sky=new THREE.Mesh(skyG,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-1;scene.add(sky);
+const orb=new THREE.Mesh(new THREE.SphereGeometry(4,16,12),new THREE.MeshBasicMaterial({color:0xfff2b0,fog:false}));scene.add(orb);
+const stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:900},(_,i)=>i%3===1?30+Math.random()*90:Math.random()*240-120),3)),new THREE.PointsMaterial({color:0xffffff,size:.6,fog:false}));scene.add(stars);
+const wins=[];scene.children.forEach(m=>{const q=m.geometry&&m.geometry.parameters;if(q&&q.width===.9&&q.height===1&&q.depth===.08)wins.push(m)});
+for(let i=0;i<19;i++){const x=-16+i*5;if(i!==7&&i!==14){box(x,2.45,13.85,3.6,.08,.7,i%2?0xd7263d:0x1757c2);box(x+1.9,3.4,13.85,.7,.5,.3,0xe8e8e8)}}
+// dog stays home
+function dogToggle(){opt.dogHome=!opt.dogHome;apply();say(opt.dogHome?'🏠 O Freddo menei spiti.':'🐕 O Freddo se akolouthei.');if(opt.dogHome)complete('stay')}
+const tickD=tick;tick=function(dt){tickD(dt);
+ if(ach.Skylos&&opt.dogHome){dog.position.set(2.6,0,1.8);dspot[0]=2.6;dspot[1]=1.8}
+ const night=clock>19||clock<6;sky.material.color.copy(scene.background);sky.position.set(cam.position.x,0,cam.position.z);stars.position.copy(sky.position);stars.visible=night&&!raining;
+ orb.position.set(cam.position.x+60,night?55:45,cam.position.z+90);orb.material.color.set(night?0xdfe8ff:0xfff2b0);wins.forEach((w,i)=>w.material.emissive.set(night&&i%3?0xaa8844:0x000000));
+ const t=performance.now()/220;walkers.forEach((w,i)=>{const s=Math.sin(t+i)*.5;w.legs[0].rotation.x=s;w.legs[1].rotation.x=-s;w.arms[0].rotation.x=-s;w.arms[1].rotation.x=s})};
+// missions
+const talk=(text,x,z,lines,pay,extra)=>({text,x,z,run(){cine(lines,()=>{money+=pay;followers+=20;step++;close();if(extra)extra()})}});
+goals.splice(goals.length-2,0,
+ talk('Gnwrise th Sofini, to crush sou, sto parko',23,43.5,[['Stelios','G-geia... eimai content creator.'],['Sofini','Eisai autos pou zhtaei souvlakia live?'],['Stelios','...Me gnwrizeis!'],['Sofini','Olo to Zografou se gnwrizei.']],0),
+ need('gift','Agorase louloudia gia th Sofini (€5)',57,11,()=>{money-=5;step++;say('💐 Pires louloudia. Autes th fora gia th Sofini.')}),
+ talk('Dwse ta louloudia sth Sofini',23,43.5,[['Stelios','Gia sena. Ta plhrwsa monos mou. Sxedon.'],['Sofini','Glukouli. Exw ki egw kanali.'],['Stelios','Posous viewers?'],['Sofini','Dwdeka xiliades.'],['Narrator','O Stelios lipothumhse eswterika.']],0),
+ need('noise','Akougetai kati sto spiti... pane na deis',-2,-2,()=>{scare();step++;setTimeout(()=>say('🐈 Htan h gata. Mallon.'),1200);close()}),
+ need('stay','Afhse ton Freddo spiti (E panw tou, h J)',2.6,1.8,()=>{if(!ach.Skylos){ach.Skylos=1;say('🐶 O Freddo hrthe mazi sou.')}opt.dogHome=false;dogToggle()}),
+ talk('Collab stream me th Sofini sto cafe',44,44,[['Sofini','Live eimaste. Pes kati wraio.'],['Stelios','Steilte lefta.'],['Sofini','Kati ALLO wraio.'],['Stelios','...Exeis wraia matia. Kai wraio bitrate.'],['Sofini','Auto htan... sxedon romantiko.']],25),
+ talk('Volta me th Sofini sto ghpedo',56,48,[['Sofini','An valeis kalathi, bgainoume.'],['Narrator','Aushtoxhse 14 fores. Sth 15h mphke.'],['Sofini','Enan kafe. Kai plhrwneis esu.'],['Stelios','Me donate metraei;']],0));
+addEventListener('keydown',e=>{if(e.code==='KeyJ'&&!busy&&ach.Skylos)dogToggle()});
+// ===== Shinobu chase, calm notifications, compass, polish =====
+const show1=say,queue=[];let lastN=0,lastM='';
+say=function(m){const now=performance.now();if(queue.includes(m)||(m===lastM&&now-lastN<8000))return;queue.push(m);if(queue.length>3)queue.shift();pump()};
+function pump(){if(!queue.length||performance.now()-lastN<4000)return;lastM=queue.shift();lastN=performance.now();show1(lastM);while(notes.children.length>2)notes.firstChild.remove()}
+setInterval(pump,500);
+// Shinobu (original cartoon)
+function angryFace(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),O=(x,y,rx,ry,f)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fillStyle=f;g.fill()},L=(a,b,c_,d,w,col)=>{g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(a,b);g.lineTo(c_,d);g.stroke()};
+ O(128,128,105,115,'#3b1d5e');O(128,140,80,90,'#ff9f86');O(128,70,88,38,'#3b1d5e');for(const x of [96,160]){O(x,128,18,13,'#fff');O(x,130,7,9,'#111')}L(66,92,118,122,13,'#111');L(190,92,138,122,13,'#111');O(128,192,38,22,'#4a0d12');g.fillStyle='#fff';g.fillRect(98,176,60,10);L(188,55,212,79,7,'#e8112d');L(212,55,188,79,7,'#e8112d');return c}
+const sh=new THREE.Group();{const b=stick(0x7b1fa2);sh.add(b.g);sh.userData=b;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(angryFace())}));s.position.y=1.75;s.scale.set(1,1,1);sh.add(s)}sh.position.set(36,0,10);scene.add(sh);
+pitchOf.Shinobu=620;
+let chase=null,hid=0;
+const inHouse=()=>Math.abs(cam.position.x)<5.7&&cam.position.z<4.6&&cam.position.z>-4.8;
+function startChase(goal,speed,line){if(chase)return say('🏃 TREXE sto Gaiou 2!');cine([['Stelios',line],['Shinobu','TI EIPES?!'],['Shinobu','Nano tha se skotwsw!'],['Stelios','Gaiou 2! Trexa na krufteis!']],()=>{sh.position.set(Math.min(70,cam.position.x+9),0,9);chase={goal,speed,home:[goal.x,goal.z]};hid=0;goal.x=0;goal.z=0;close();say('🏠 Krypsou mesa sto Gaiou 2!')})}
+function endChase(win){const c=chase;chase=null;[c.goal.x,c.goal.z]=c.home;sh.position.set(36,0,10);
+ if(win){cine([['Shinobu','(xtupaei thn porta) NANO! Se vlepw apo to parathuro!'],['Stelios','(psithuristaka) Den eimai edw.'],['Shinobu','...Tha se kanw ban apo th zwh mou.'],['Narrator','Efuge. O Stelios emeine katw apo to krevati 40 lepta.']],()=>{if(goals[step]===c.goal){step++;money+=10;followers+=60}close()})}
+ else{money-=5;say('💥 Se epiase me th pantofla. -€5. Ksanadokimase.')}}
+const tickE=tick;tick=function(dt){tickE(dt);const b=sh.userData,t=performance.now()/90;
+ if(chase&&!busy){const dx=cam.position.x-sh.position.x,dz=cam.position.z-sh.position.z,d=Math.hypot(dx,dz)||1;
+  if(inHouse()){hid+=dt;if(hid>3)endChase(true)}else{hid=0;
+   // head straight for the player
+   const v=chase.speed*dt,x=sh.position.x+dx/d*v,z=sh.position.z+dz/d*v;if(free(x,sh.position.z))sh.position.x=x;if(free(sh.position.x,z))sh.position.z=z;if(d<1)endChase(false)}
+  const s=Math.sin(t)*.9;b.legs[0].rotation.x=s;b.legs[1].rotation.x=-s;b.arms[0].rotation.x=b.arms[1].rotation.x=2.6+s*.3}
+ sh.rotation.y=Math.atan2(cam.position.x-sh.position.x,cam.position.z-sh.position.z);drawCompass()};
+// compass
+const cp=add('compass','canvas');cp.hidden=false;cp.width=640;cp.height=80;
+function drawCompass(){cp.style.visibility=busy?'hidden':'visible';if(busy)return;const g=cp.getContext('2d'),head=-yaw*180/Math.PI,wrap=a=>((a%360)+540)%360-180;g.clearRect(0,0,640,80);g.fillStyle='#0b1020b0';g.fillRect(0,0,640,56);g.textAlign='center';
+ for(let a=0;a<360;a+=15){const x=320+wrap(a-head)*4;if(x<0||x>640)continue;g.fillStyle='#fff';if(a%45)g.fillRect(x-1,22,2,12);else{g.font='bold 26px sans-serif';g.fillText(['N','NE','E','SE','S','SW','W','NW'][a/45],x,38)}}
+ const mark=(tx,tz,col)=>{const dx=tx-cam.position.x,dz=tz-cam.position.z,x=Math.max(20,Math.min(620,320+wrap(Math.atan2(dx,-dz)*180/Math.PI-head)*4));g.fillStyle=col;g.beginPath();g.moveTo(x,6);g.lineTo(x+10,18);g.lineTo(x,30);g.lineTo(x-10,18);g.fill();g.font='bold 20px sans-serif';g.fillText((Math.hypot(dx,dz)|0)+'m',x,76)};
+ if(goals[step])mark(goals[step].x,goals[step].z,'#ffd400');if(chase)mark(sh.position.x,sh.position.z,'#ff2d55');g.fillStyle='#ffd400';g.fillRect(318,0,4,8)}
+// polish: waypoint beam, curbs, doors, shopfronts, vignette
+const beam2=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,30,12,1,true),new THREE.MeshBasicMaterial({color:0xffd400,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));scene.add(beam2);
+const tickF=tick;tick=function(dt){tickF(dt);const g=goals[step];beam2.visible=!!g;if(g){beam2.position.set(g.x,18,g.z)}};
+for(const z of [6.3,13.3,25.3,30.7])box(29,.08,z,86,.14,.16,0xd6d2c8);
+for(let i=0;i<19;i++){const x=-16+i*5;if(i===7||i===14)continue;box(x,1.05,13.93,1.1,2.1,.06,0x4a2f22);box(x+1.6,1.2,13.94,1.3,1.3,.05,0x7fb2cc);for(let k=-2;k<=2;k++)box(x+k*.55,.02,12.4,.5,.02,.5,(i+k)%2?0x8f8a80:0x9d988e)}
+sun.shadow.mapSize.set(2048,2048);R.toneMappingExposure=1.05;scene.fog.near=35;
+const vg=document.createElement('div');vg.style.cssText='position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,#0007)';R.domElement.after(vg);
+// missions
+const chaseM=(text,x,z,speed,line)=>{const g={text,x,z,run:()=>startChase(g,speed,line)};return g};
+goals.splice(goals.length-2,0,
+ chaseM('Kane sxolio gia th streamer Shinobu... kai krypsou sto Gaiou 2',33,10,3.6,'To stream ths Shinobu einai pio varetho kai apo oura sto KEP.'),
+ {text:'Zhta suggnwmh apo th Shinobu',x:36,z:10,run:()=>quiz('Suggnwmh','Shinobu',[['"Ti eipes gia to stream mou?"',['Oti einai teleio','Tipota, hmoun se sleep-talk, malista polu'],0],['"Kai to mallon sou;"',['Poio mallon;','Exeis dikio se ola'],1],['"Ti tha mou dwseis;"',['Ena souvlaki me ap ola','Ena follow apo deutero account'],0]],0)},
+ talk('1v1 stream battle me th Shinobu sto ghpedo',56,48,[['Shinobu','Opoios exei ligoterous viewers, kanei to skulo.'],['Stelios','Eukolo.'],['Narrator','Shinobu: 9.000. Stelios: 4.'],['Stelios','Gav.']],3),
+ chaseM('Ksana to eipes... trexa!',44,44,4.1,'Antirrhsh: to angry face einai to mono content pou exei.'),
+ talk('Anakwxh: collab me th Shinobu kai th Sofini',23,43.5,[['Sofini','Eipa sth Shinobu na se sugxwrhsei.'],['Shinobu','Gia 10 lepta. Meta se kunhgaw pali.'],['Stelios','Mporw na exw autographo... h souvlaki?']],10));
 mainMenu();
 let last=performance.now();
 function loop(t){
