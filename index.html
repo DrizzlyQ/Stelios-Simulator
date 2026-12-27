@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Stelios: A Day in Athens</title>
-<meta name="claude:search" content="A first-person 3D comedy game. Play Stelios in a crowded Athens neighborhood: beg for donations on a livestream, take a bath, then walk to Fylis street.">
+<meta name="claude:search" content="Ena 3D paixnidi kwmodias. Paikse san ton Stelara se mia polyplhth geitonia: zhtianepse gia donations se livestream, kane mpanio, perpata sthn odo Fylis.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -124,7 +124,7 @@ function openShop(msg){panel(`<h1>Sklavenitis Zografou</h1><p>${msg||'Portofoli:
  shop.forEach(([id,n,c,d])=>{const b=go(owned[id]?`${n} (owned)`:`${n} €${c}: ${d}`,()=>{if(money<c){openShop(`You have €${money}. Go beg at your PC.`);return}money-=c;owned[id]=1;show(id);openShop(`Bought: ${n}. Wallet: €${money}`)});b.disabled=!!owned[id];b.style.cssText='display:block;width:100%;margin:3px 0;font-size:16px;padding:5px'+(owned[id]?';opacity:.5':'')});
  go('Close shop',close)}
 function stream(){
- const mission=step===0;let got=0;panel(`<h1>Whitewqlfv3 is live</h1><div>Earned €<b id="got">0</b>${mission?' of €50':''}. Banned: <b id="bans">${banned.length}</b></div><div id="chat">Kane ban ola ta kobleksika mpastarda</div>`);
+ const mission=step===0;let got=0;panel(`<h1>O Whitewqlfv3 einai live</h1><div>Earned €<b id="got">0</b>${mission?' of €50':''}. Banned: <b id="bans">${banned.length}</b></div><div id="chat">Kane ban ola ta kobleksika mpastarda</div>`);
  const acts=[['DEN EXEIS DUO EURO STHN KARTA MPATIRH',5],['Pes "ENA EURW KAI LEW TO ONOMA S"',3],['Ti egine me Roza kai corle',7],['Pali den spas fragko nano 6',4],['"Re magkes pote zhthsa lefta egw',10],['Tha kanoume unbox logariasmo DEH',8]];
  const names=['Nikos_811','takaros9','exodia','krmpspoutana','drizzly','sechouk','tylor','SouvlakiHater','Mitsos2009','gyros_enjoyer'],insults=['vres douleia anerge','pali 0 content klapsiarhs mpatirhs','nano skoupidi','gamw thn mana sou thn afroditi','L + o hacky kai o forgiven tha sou gamhsoun thn mana','pali parakalas gia lefta kai wolt?'];
  const r=()=>Math.random()*6|0,who=()=>names[Math.random()*names.length|0],add=el=>$('chat').prepend(el),line=t=>{const d=document.createElement('div');d.textContent=t;add(d);return d};
@@ -133,7 +133,7 @@ function stream(){
  function finish(){money+=got;if(mission)step++;close()}
  go('Beg for money',()=>{const [l,v]=acts[r()],bonus=(owned.mic?2:0)+(owned.light?3:0)+(owned.cat?4:0)+(owned.chair?2:0)+(owned.chain?5:0);got+=v+bonus;line(`Stelios: ${l} (+€${v+bonus})`);
   const name=who(),alt=banned.filter(n=>n===name).length,d=line(`${name}${alt?'_alt'+alt:''}: ${insults[r()]} `),b=document.createElement('button');b.textContent='Ban';b.style.cssText='font-size:14px;padding:1px 8px;background:#d7263d';
-  b.onclick=()=>{banned.push(name);got+=owned.hammer?6:2;b.remove();line(`🔨 ${d.textContent} was banned.${banned.length===5?' Achievement: Dictator of Chat.':''}`);line('Stelios: "Exodia pigaine se alla streams an den sou aresei edw"').style.cssText='color:#ffd400;font-weight:800';update()};d.append(b);update()});
+  b.onclick=()=>{banned.push(name);got+=owned.hammer?6:2;b.remove();line(`🔨 ${d.textContent} was banned.${banned.length===5?' Achievement: Diktaktoras tou Chat.':''}`);line('Stelios: "Exodia pigaine se alla streams an den sou aresei edw"').style.cssText='color:#ffd400;font-weight:800';update()};d.append(b);update()});
  if(!mission)done=go('End stream',finish);
 }
 function end(){step++;hud();panel(`<h1>Mission complete</h1><p>Meta apo 1 stream, 1 sfragida, 5 piata faghto apo giagia kai AXE, O Stelios paei sthn Mariangela thn gamiola €${money}. H kamera menei eksw evgenika</p><p>Career earnings: ligotera apo thn suntaksh ths Giagias.</p>`);go('Play again',()=>location.reload())}
@@ -141,7 +141,7 @@ const near=()=>step<goals.length&&Math.hypot(cam.position.x-goals[step].x,cam.po
 function use(){if(busy)return;if(near())goals[step].run();else if(atPC())stream()}
 const atPC=()=>Math.hypot(cam.position.x+4,cam.position.z+3)<2.2;
 $('shop').onclick=()=>{if(!busy)openShop()};addEventListener('keydown',e=>{if(e.code==='KeyB'&&!busy)openShop()});
-const news=['Mum: did you eat?','Bank: your balance is a concept.','Twitch: you gained 1 follower. It is a bot.','Electricity company: we miss you (your money).','Neighbour: STOP SHOUTING "THANKS FOR THE SUB"','Ex: saw your stream. Good decision by me.'];
+const news=['Mana: efages tipota?','Bank: to ypoloipo sou einai aksiothaumasto.','Twitch: you gained 1 follower. It is a bot.','DEH: mas leipeis (ta lefta sou).','Geitonas: MHN OURLIAZEIS "EUXARISTW GIA TO SUB"','Prwhn: eida to stream sou. Swsth apofash na xwrisoume.'];
 let ni=0;setInterval(()=>{if(busy)return;const t=$('toast');say('📱 '+news[ni++%news.length])},11000);
 $('use').onclick=use;
 addEventListener('keydown',e=>{const k=e.code.replace('Key','').replace('Arrow','').toLowerCase();keys[{up:'w',down:'s',left:'a',right:'d'}[k]||k]=1;if(k==='e')use()});
@@ -186,18 +186,18 @@ box(47,1,12.5,1.2,2,.9,0x1f9d55,1);sign('RECYCLING',47,2.4,12,Math.PI,1.8,'#1f9d
 const cans=[[-11,11],[8,6],[22,9],[39,12],[52,6],[66,10]].map(([x,z])=>box(x,.3,z,.2,.5,.2,0x39d98a));
 // extra missions
 const G=(text,x,z,run)=>({text,x,z,run}),next=()=>{step++;close()};
-function duel(){let n=0,w=0;const q=[['"You have 3 viewers!"',['One is my mum, respect her','Nuh uh'],0],['"Your chair is from a taverna!"',['No it is not','And it still has more support than your fans'],1],['"Name one sponsor."',['Yiayia','I will think about it'],0]];
- const ask=()=>{const [t,o,a]=q[n];panel(`<h1>Roast battle</h1><p>GyrosKing: ${t}</p>`);o.forEach((x,i)=>go(x,()=>{if(i===a)w++;beep(i===a?660:150);if(++n<3)return ask();
-  panel(`<h1>${w>1?'You win':'You lose'}</h1><p>${w>1?'GyrosKing deletes his channel for a whole hour.':'The street laughs. Try again.'}</p>`);go('Continue',()=>{if(w>1){money+=15;award('Roast Lord');step++}close()})}))};ask()}
+function duel(){let n=0,w=0;const q=[['"Exeis 3 viewers!"',['Mia einai h Afroditara, sevasmos','nuh uh'],0],['"H karekla sou einai apo panhgyri!"',['Oxi den einai','Akoma kai etsi exei perissoterous fans apo sena'],1],['"Onomase enan xorhgo."',['Giagia','tha to skeftw'],0]];
+ const ask=()=>{const [t,o,a]=q[n];panel(`<h1>Roast battle</h1><p>TheKing007: ${t}</p>`);o.forEach((x,i)=>go(x,()=>{if(i===a)w++;beep(i===a?660:150);if(++n<3)return ask();
+  panel(`<h1>${w>1?'You win':'You lose'}</h1><p>${w>1?'TheKing007 trwei ban gia 1 wra.':'To chat gelaei. Prospatheise ksana.'}</p>`);go('Continue',()=>{if(w>1){money+=15;award('Roast Lord');step++}close()})}))};ask()}
 goals.splice(5,0,
- G('Collect 6 bottles on the street, then use the recycling machine',47,11,()=>{if(bottles<6)return say(`Bottles: ${bottles}/6`);money+=3;award('Eco Warrior (accidentally)');next()}),
- G('Take a delivery job from Souvlaki Sakis',9,10.8,()=>scene_('Side hustle',['"Deliver this to Manolis. 40 seconds."','"If it gets cold, you get nothing."'],'Accept',0,'The clock is ticking. Run!')),
- G('Deliver the souvlaki to Hungry Manolis (hold Shift to run)',55,11,()=>{money+=12;timer=0;award('Fastest Pita in Athens');next()}),
- G('Roast battle with your rival GyrosKing',40,6.4,duel));
+ G('Mazepse 6 boukalia ston dromo, meta xrhsimopoihse thn mhxanh anakyklwsh',47,11,()=>{if(bottles<6)return say(`Bottles: ${bottles}/6`);money+=3;award('Eco Warrior (accidentally)');next()}),
+ G('Pare douleia delivery apo to Souvlaki Sakis',9,10.8,()=>scene_('Side hustle',['"Phgaine to ston Manoli. 40 deuterolepta."','"An krywsei to faghto, tha pareis ta arxidia mou."'],'Accept',0,'O xronos kylaei. Grhgora legkeni!')),
+ G('Phgaine to souvlaki ston peinasmeno Manolis (hold Shift to run)',55,11,()=>{money+=12;timer=0;award('H pio grhgorh Pita sto Zografou');next()}),
+ G('Roast battle with your rival TheKing007',40,6.4,duel));
 // free activities
 const at=(x,z)=>Math.hypot(cam.position.x-x,cam.position.z-z)<2.2;
-const spots=[[-4,-3,'stream',()=>stream()],[-3.5,2,'sleep',()=>{day++;clock=9;energy=100;food-=20;say('Day '+day+'. Still no job.');close()}],
- [4,-2.6,'wash',()=>{clean=100;say('Splash. Hygiene restored.');beep(500)}],[9,10.8,'eat souvlaki (€4)',()=>{if(money<4)return say('No money, no tzatziki.');money-=4;food=100;say('With everything. Heaven.');beep(600)}]];
+const spots=[[-4,-3,'stream',()=>stream()],[-3.5,2,'sleep',()=>{day++;clock=9;energy=100;food-=20;say('Day '+day+'. Akomh aergos.');close()}],
+ [4,-2.6,'wash',()=>{clean=100;say('Splash. Katharoulhs restored.');beep(500)}],[9,10.8,'fae souvlaki (€4)',()=>{if(money<4)return say('No money, no tzatziki.');money-=4;food=100;say('Apo ola. Erwtas.');beep(600)}]];
 const dist_=s=>Math.hypot(cam.position.x-s[0],cam.position.z-s[1]),spot=()=>spots.filter(s=>at(s[0],s[1])).sort((a,b)=>dist_(a)-dist_(b))[0];
 use=function(){if(busy)return;if(near()){beep(520);goals[step].run()}else if(spot())spot()[3]()};
 $('use').onclick=use;
@@ -213,7 +213,7 @@ const mb=document.createElement('button');mb.id='menu';mb.textContent='Menu (P)'
 addEventListener('keydown',e=>{if(e.code==='KeyP'&&!busy)menu()});
 let seen=0,lastMoney=0,lastBans=0,acc=0;
 function tick(dt){
- if(step!==seen){if(step>seen){followers+=25;beep(740,.25);const d=goals[step-1];if(d){if(d.x===4)clean=100;if(d.x===26)food=100}if(d&&d.text.startsWith('Take a delivery'))timer=40}seen=step;save()}
+ if(step!==seen){if(step>seen){followers+=25;const d=goals[step-1];if(d){if(d.x===4)clean=100;if(d.x===26)food=100}if(d&&d.text.startsWith('Take a delivery'))timer=40}seen=step;save()}
  if(money>lastMoney){followers+=money-lastMoney;beep(990)}lastMoney=money;
  if(banned.length>lastBans){followers+=5;lastBans=banned.length;beep(120,.4)}
  if(followers>=100)award('100 followers, mostly bots');if(money>=100)award('Tycoon');if(banned.length>=10)award('Exodia Supreme');
@@ -249,7 +249,7 @@ sub.querySelector('button').onclick=()=>adv&&adv();
 addEventListener('keydown',e=>{if(adv&&['Space','Enter','KeyE'].includes(e.code)){e.preventDefault();if(!e.repeat)adv()}});
 scene_=function(title,lines,label,pay,done){const g=goals[step],who=title.startsWith('Periptero')?'Periptero guy':title==='Rent day'?'Kyria Soula':title==='KEP office'?'Clerk':title==='Yiayia'?'Yiayia':title==='Side hustle'?'Sakis':'Narrator';
  if(g)yaw=Math.atan2(cam.position.x-g.x,cam.position.z-g.z);pitch=0;
- cine([...lines.map(t=>t[0]==='"'?[/I am|One freddo|Four\?|need to smell|Anything|Content/.test(t)?'Stelios':who,t.replace(/"/g,'')]:['Narrator',t]),['Narrator',done]],()=>{money+=pay;step++;tune([523,659,784]);close()})};
+ cine([...lines.map(t=>t[0]==='"'?[/I am|One freddo|Four\?|need to smell|Anything|Content/.test(t)?'Stelios':who,t.replace(/"/g,'')]:['Narrator',t]),['Narrator',done]],()=>{money+=pay;step++;close()})};
 // phone
 let calls=0,callDay=0;
 function mum(after){if(callDay!==day){callDay=day;calls=0}
@@ -482,7 +482,7 @@ goals.splice(goals.length-2,0,
  need('hoop','Vale ena kalathi sto ghpedo',56,50,()=>spots.find(s=>s[2]==='basket')[3]()),
  {text:'Live apo to parko: mazepse kosmo sto syntrivani',x:27,z:39,run(){cine([['Stelios','Live apo th fush, magkes!'],['exodia','(chat) pali zhtas lefta?'],['Stelios','...Nai.']],()=>{money+=12;followers+=40;step++;close()})}});
 const tickW=tick;tick=function(dt){tickW(dt);
- if(prev===null||!started)prev=step;if(step>prev){banner.textContent='✅ APOSTOLH OLOKLHRWTHHKE';banner.hidden=false;tune([523,659,784,1047]);setTimeout(()=>banner.hidden=true,2200)}prev=step;
+ if(prev===null||!started)prev=step;if(step>prev){banner.textContent='✅ APOSTOLH OLOKLHRWTHHKE';banner.hidden=false;beep(1320,.18);setTimeout(()=>banner.hidden=true,2200)}prev=step;
  if(riding2){const go_=!busy&&keys.w&&fuel>0;spd=go_?Math.min(15,spd+dt*7):Math.max(4,spd-dt*12);if(go_)fuel=Math.max(0,fuel-dt*.7);cam.position.y=1.45+jy;if(eng){eng.o.frequency.value=45+spd*9;eng.g.gain.value=sound&&!busy?.025*opt.master*opt.sfx:0}}else if(eng)eng.g.gain.value=0;
  tspot[0]=riding2?999:moto.position.x;tspot[1]=moto.position.z;$('speedo').hidden=!riding2||busy;$('speedo').textContent=`${keys.w&&fuel?spd*5|0:0} km/h`;
  pin.visible=!!job;if(job){pin.position.set(job.x,3,job.z);pin.rotation.y+=dt*3;if(!busy)job.t-=dt;if(at(job.x,job.z)){job=null;money+=8;say('📦 Paradothike! +€8');tune([784,988])}else if(job.t<=0){job=null;say('📦 Krywse. Akyrwthike.')}}
@@ -635,6 +635,31 @@ goals.splice(goals.length-2,0,
  {text:'Ypopto fws sto parko... pame na doume',x:27,z:37,run(){disco=6;tune([200,400,600,800,1000,1200],180);cine([['Eksogiinos','Ghinie. Zhtame ton arxhgo sou.'],['Stelios','Exete PayPal?'],['Eksogiinos','...Fevgoume. Auto to eidos den sozetai.'],['Narrator','Sou afhsan 1 euro apo luphsh.']],()=>{money+=1;followers+=80;step++;close()})}},
  {text:'BOSS FIGHT: Kyria Triplet zhtaei auksish enoikiou',x:-10,z:6.2,run:()=>quiz('BOSS: Kyria Triplet','Triplet',[['"Apo aurio €500 to mhna!"',['Dexomai se followers','To spiti exei mia lampa kai traume',],1],['"Tha se petaksw eksw!"',['Tha to kanw live','Sugnwmh mama'],0],['"Teleutaia leksh;"',['Pastitsio apo th Giagia;','Exodia'],0]],10)},
  {text:'Plot twist: h Giagia anoikse kanali kai se kserase se followers',x:26,z:11.6,run(){cine([['Giagia','Nanaki mou, ekana live. 40.000 atoma.'],['Stelios','PWS?'],['Giagia','Mageireuw. Den klaigomai.'],['Stelios','Kane mou raid.'],['Giagia','Fae prwta.']],()=>{followers+=500;food=100;money+=10;step++;close()})}});
+// ===== menu-only theme, traffic, minigames =====
+let mt=0;setInterval(()=>{const inMenu=!loading&&!lc.hidden&&!$('panel').hidden&&$('panel').className.includes('main');if(!inMenu){mt=0;return}
+ const n=[196,0,233,262,0,196,0,147,175,0,196,0][mt++%12];if(n&&music)beep(n,.22,'music')},230);
+// traffic on the avenue
+const cars=[[26.8,7,0xd7263d,-10],[26.8,9,0xffd400,30],[29.3,-8,0x1757c2,10],[29.3,-6,0xeeeeee,55]].map(([z,v,c,x])=>{const g=new THREE.Group();part(g,0,.55,0,2.2,.5,1.1,c);part(g,-.1,1,0,1.1,.45,1,0x9fd0e8);for(const a of [-.75,.75])for(const b of [-.55,.55])part(g,a,.28,b,.4,.4,.15,0x111111);g.position.set(x,0,z);scene.add(g);return{g,v}});
+let hurt=0;const tickC=tick;tick=function(dt){tickC(dt);cars.forEach(c=>{const p=c.g.position;if(!busy)p.x+=c.v*dt;if(p.x>70)p.x=-12;if(p.x<-12)p.x=70;
+ if(!busy&&hurt<=0&&Math.abs(cam.position.x-p.x)<1.3&&Math.abs(cam.position.z-p.z)<.8){hurt=4;shake=1;money-=2;energy=Math.max(0,energy-20);beep(90,.4);say('🚗 Se patise taksi! -€2 gia th zhmia TOU.')}});hurt-=dt};
+// minigames
+function memory(){let seq=[],i=0;const L=['🍕','🐱','🛵','🧦'];while(seq.length<5)seq.push(L[Math.random()*4|0]);
+ panel('<h1>Xexases ton kwdiko</h1><p id="mm"></p>');$('mm').textContent='Thumhsou: '+seq.join(' ');
+ setTimeout(()=>{if(!$('mm'))return;$('mm').textContent='Grapse ton me th seira.';L.forEach(x=>go(x,()=>{if(x!==seq[i]){say('🔒 Lathos kwdikos. Pali.');return close()}beep(500+i*120);if(++i===5){step++;say('🔓 Mphkes! O kwdikos htan "souvlaki123".');close()}}))},3500);go('Kleisimo',close)}
+function mash(title,text,key){let v=10,iv;panel(`<h1>${title}</h1><p>${text}</p><progress max="100" value="10"></progress><br>`);const pr=$('panel').querySelector('progress');
+ const stop=()=>{clearInterval(iv);close()};iv=setInterval(()=>{v=Math.max(0,v-2);pr.value=v},100);go('SPRWXE!',()=>{v+=8;pr.value=v;beep(100+v*3,.05);if(v>=100){step++;say(key);stop()}});go('Kleisimo',stop)}
+function whack(){let n=0;const names=['exodia','drizzly','tylor','sechouk','takaros9','Nikos_811'];panel('<h1>Raid apo trolls</h1><p>Kane ban 10 trolls. <b id="wk">0</b>/10</p><div id="arena" style="position:relative;height:190px;background:#16213a"></div>');
+ const spawn=()=>{const a=$('arena');if(!a)return;a.innerHTML='';const b=document.createElement('button');b.textContent='🔨 '+names[Math.random()*6|0];b.style.cssText=`position:absolute;left:${Math.random()*60}%;top:${Math.random()*75}%;font-size:16px`;
+  b.onclick=()=>{beep(120,.1);banned.push(b.textContent.slice(3));$('wk').textContent=++n;if(n>=10){clearInterval(iv);step++;money+=10;say('🔨 To chat katharise. +€10');close()}else spawn()};a.append(b)};
+ const iv=setInterval(spawn,1100);spawn();go('Kleisimo',()=>{clearInterval(iv);close()})}
+goals.splice(goals.length-2,0,
+ need('mem','Xexases ton kwdiko tou stream (sto PC)',-4,-3,memory),
+ need('raid','Troll raid! Katharise to chat (sto PC)',-4,-3,whack),
+ need('push','To TMAX emeine apo mpataria. Sprwxto!',48,31.5,()=>mash('Sprwkse to TMAX','Pata grhgora mexri na parei mpros.','🏍 Pairnei mpros! Htan apla sbhsto.')),
+ tour('Perna th leoforo kai pare koulouri (prosoxh ta amaksia)',[[30,33],[30,23]],[['Narrator','Epezhses. To koulouri oxi.']],2),
+ need('jar','Anoikse to kapaki tou tursiou ths Giagias',26,11.6,()=>mash('To bazo ths Giagias','Akoma kai o TMAX den to anoigei.','🥒 Anoikse! H Giagia to eixe hdh xalarwsei.')),
+ {text:'Ta kanalia se psaxnoun: sunenteuksh sthn plateia',x:44,z:44,run(){cine([['Dhmosiografos','Kurie Stelio, eiste o pio gnwstos zhtianos tou Zografou.'],['Stelios','Content creator.'],['Dhmosiografos','H mana sas leei allα.'],['Mom Afroditi','(apo to balkoni) MAZEPSE TO DWMATIO SOU!'],['Narrator','Epaikse se ola ta deltia.']],()=>{followers+=300;money+=8;step++;close()})}},
+ {text:'Plot twist: kalesma se gamo... tou Corle kai ths rozababy69',x:56,z:48,run:()=>quiz('O gamos','Rozababy69',[['"Hrthes... me dwro;"',['Me ena AXE miso','Me to TMAX mou'],0],['Corle: "Skrr, tha peis dyo logia;"',['Na zhsete, steilte donate','Akoma s agapaw'],0],['"Fakelaki;"',['Exei mesa QR gia donate','Exei €200'],0]],5)});
 mainMenu();
 let last=performance.now();
 function loop(t){
